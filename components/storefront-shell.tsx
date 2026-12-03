@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   CheckCircle2,
@@ -21,6 +21,18 @@ import { storefrontNavGroups, storefrontNavSlug } from '@/lib/storefront-navigat
 import { products as fallbackProducts, isNotDummyProduct } from '@/lib/products'
 import type { Product } from '@/lib/products'
 
+function shuffleProducts(products: Product[]): Product[] {
+  const shuffled = [...products]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+  if (shuffled.length > 1 && shuffled[0].slug === products[0].slug) {
+    ;[shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]]
+  }
+  return shuffled
+}
+
 export function StorefrontShell({
   initialProducts,
 }: {
@@ -33,7 +45,7 @@ export function StorefrontShell({
   const [activeGroupSlug, setActiveGroupSlug] = useState<string | null>(null)
   const [emailInput, setEmailInput] = useState('')
   const [emailSubscribed, setEmailSubscribed] = useState(false)
-  const [allProducts] = useState<Product[]>(() => {
+  const [allProducts, setAllProducts] = useState<Product[]>(() => {
     if (initialProducts && initialProducts.length > 0) return initialProducts
     return (fallbackProducts as any[]).map((p) => ({
       ...p,
@@ -42,6 +54,10 @@ export function StorefrontShell({
       isSpotlight: !!p.isSpotlight,
     }))
   })
+
+  useEffect(() => {
+    setAllProducts((currentProducts) => shuffleProducts(currentProducts))
+  }, [])
 
   const dynamicFilterTabs = storefrontNavGroups.flatMap((group) => [
     {
@@ -173,9 +189,6 @@ export function StorefrontShell({
               <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
                 {activeGroupName || 'Curated Products'}
               </h1>
-              <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
-                Showing {filteredProducts.length} curated tech &amp; workspace picks
-              </p>
             </div>
 
             {/* Main Category Filter Pills */}
@@ -192,7 +205,7 @@ export function StorefrontShell({
                     : 'border-2 border-border/80 bg-background text-foreground hover:border-foreground'
                 }`}
               >
-                All Products ({allProducts.length})
+                All Products
               </button>
               {storefrontNavGroups.map((group) => {
                 const isSelected = activeGroupSlug === group.slug

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { ArrowRight, Eye, Heart } from 'lucide-react'
+import { ArrowRight, Heart } from 'lucide-react'
 import type { Product } from '@/lib/products'
 import { toggleSave } from '@/lib/api'
 import { useAuth } from '@/lib/auth-store'
@@ -120,7 +120,7 @@ export function ProductCard({ product, onPreview }: ProductCardProps) {
         </div>
       </CardContent>
 
-      {/* Card Footer: Save & View Count */}
+      {/* Card Footer: Save & Review Link */}
       <div className="flex items-center justify-between border-t border-border/60 bg-muted/20 px-5 py-3">
         <button
           type="button"
@@ -143,13 +143,6 @@ export function ProductCard({ product, onPreview }: ProductCardProps) {
           <ArrowRight className="size-3 transition-transform duration-200 group-hover:translate-x-0.5" />
         </Link>
 
-        <span
-          className="inline-flex items-center gap-1 text-[11px] text-muted-foreground"
-          title={`${product.views} people viewed this product`}
-        >
-          <Eye className="size-3" aria-hidden="true" />
-          {product.views}
-        </span>
       </div>
     </Card>
   )

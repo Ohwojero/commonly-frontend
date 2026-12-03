@@ -33,29 +33,6 @@ export const formatNumber = (value: number) => new Intl.NumberFormat('en-US').fo
 
 export const products: Product[] = [
   // ── THE EVERYDAY TECH EDIT (The 5 Curated Essentials) ──
-  {
-    id: 'prod-5',
-    slug: 'anova-precision-oven-combi-steam',
-    name: 'Anova Precision Smart Combi Steam Oven with WiFi & App Control',
-    brand: 'Anova',
-    category: 'The Everyday Tech Edit',
-    categorySlug: 'personal-edit',
-    subcategory: 'Anova Precision Smart Combi Steam Oven',
-    subcategorySlug: 'anova-precision-smart-combi-steam-oven',
-    price: '$699.99',
-    rating: '4.8',
-    reviewCount: 1650,
-    views: 2400,
-    image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=1000&q=85',
-    description: 'Professional combi steam cooking brought to the countertop. Sous-vide without the bag via precision temperature and wet-bulb humidity sensors. Dual-band WiFi with mobile app multi-stage cook recipes.',
-    tags: ['Combi Steam', 'Bagless Sous-Vide', 'WiFi Smart'],
-    affiliateUrl: 'https://www.amazon.com/dp/B08HR9KMSZ',
-    prime: true,
-    isSpotlight: false,
-    highlights: ['Bagless sous-vide mode with wet-bulb humidity control', 'Continuous steam injection from external 1.3L water tank', 'Multipoint food probe with app graph monitoring'],
-    itemDetails: ['Capacity: 1.2 cu ft (fits a 12lb turkey)', 'Connectivity: Wi-Fi 2.4 GHz iOS/Android App'],
-    specs: ['Temp Range: 77°F–482°F (25°C–250°C)', 'Heating: 5 Independent Heating Elements'],
-  },
   // ── THE STUDIO EDIT ──
 ]
 
@@ -64,6 +41,7 @@ export function getProduct(slug: string): Product | undefined {
 }
 
 export const LEGACY_DUMMY_SLUGS = new Set([
+  'anova-precision-oven-combi-steam',
   'ring-video-doorbell-pro-2',
   'ecobee-smart-thermostat-premium',
   'eufycam-s330-4k-solar-security-system',

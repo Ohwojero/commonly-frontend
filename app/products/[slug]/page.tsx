@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { fetchProduct, fetchProducts, formatPrice } from '@/lib/api'
-import { getProduct, products } from '@/lib/products'
+import { getProduct, isNotDummyProduct, products } from '@/lib/products'
 import { ProductGallery } from '@/components/product-gallery'
 import { SiteChrome } from '@/components/site-header'
 
@@ -14,6 +14,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const decodedSlug = decodeURIComponent(slug || '').trim()
+  if (!isNotDummyProduct(decodedSlug)) {
+    return {
+      title: 'Product Not Found | Commonlys',
+    }
+  }
 
   let product: any = null
   try {
@@ -72,6 +77,7 @@ export async function generateMetadata({
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const decodedSlug = decodeURIComponent(slug || '').trim()
+  if (!isNotDummyProduct(decodedSlug)) notFound()
 
   let product: any = null
   let rawApiProduct: any = null
@@ -120,7 +126,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   try {
     const allProducts = await fetchProducts().catch(() => [])
     if (allProducts && allProducts.length > 0) {
-      const otherProducts = allProducts.filter((p) => p.slug !== product.slug)
+      const otherProducts = allProducts.filter(
+        (p) => p.slug !== product.slug && isNotDummyProduct(p.slug)
+      )
       const currentCatSlug = product.categorySlug || rawApiProduct?.subcategory?.category?.slug || ''
       const currentSubcatSlug = product.subcategorySlug || rawApiProduct?.subcategory?.slug || ''
 
@@ -159,7 +167,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   // If API returned no related products, use static products
   if (relatedProducts.length === 0) {
-    const staticOthers = products.filter((p) => p.slug !== product.slug)
+    const staticOthers = products.filter(
+      (p) => p.slug !== product.slug && isNotDummyProduct(p.slug)
+    )
     const sameCat = staticOthers.filter(
       (p) =>
         (product.categorySlug && p.categorySlug === product.categorySlug) ||

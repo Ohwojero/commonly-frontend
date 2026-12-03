@@ -1,10 +1,8 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
 import { SiteChrome } from '@/components/site-header'
 import { CategoryProductGrid } from '@/components/category-product-grid'
 import { fetchCategory, fetchProducts, formatPrice } from '@/lib/api'
-import { apiCategoryToCategory, getSubcategoryImage } from '@/lib/categories'
+import { apiCategoryToCategory } from '@/lib/categories'
 import { resolveCatalogSlugs, getNavGroupBySlug, getStorefrontRouteSlug } from '@/lib/storefront-navigation'
 import { products as fallbackProducts, isNotDummyProduct } from '@/lib/products'
 
@@ -27,7 +25,6 @@ export default async function SubcategoryPage({
   const catalogSlugs = resolveCatalogSlugs(catSlug)
 
   let category: ReturnType<typeof apiCategoryToCategory>
-  let heroImage = ''
   let item = subSlug
 
   try {
@@ -43,7 +40,7 @@ export default async function SubcategoryPage({
     category.slug = routeSlug
 
     // Search all candidate categories for this subcategory
-    let foundSub: { label: string; image?: string; slug: string } | undefined
+    let foundSub: { label: string; slug: string } | undefined
     for (const cat of fetchedCategories) {
       const match = cat.subcategories?.find((s: any) => s.slug === subSlug)
       if (match) {
@@ -54,7 +51,6 @@ export default async function SubcategoryPage({
 
     if (foundSub) {
       item = foundSub.label
-      heroImage = getSubcategoryImage(subSlug, foundSub.image || navGroup?.image || raw.image)
     } else {
       if (navGroup) {
         const subNicheMatch = navGroup.subNiches.find(
@@ -64,7 +60,6 @@ export default async function SubcategoryPage({
         if (subNicheMatch) item = subNicheMatch.label
         else if (navItemMatch) item = navItemMatch
       }
-      heroImage = getSubcategoryImage(subSlug, navGroup?.image || raw?.image || '')
     }
 
     if (navGroup) {
@@ -85,7 +80,6 @@ export default async function SubcategoryPage({
       tone: 'bg-muted/10',
       items: navGroup?.items || [],
     }
-    heroImage = getSubcategoryImage(subSlug, navGroup?.image || '')
     if (navGroup) {
       const subNicheMatch = navGroup.subNiches.find(
         (sn) => sn.slug === subSlug || toSlug(sn.label) === subSlug
@@ -111,7 +105,8 @@ export default async function SubcategoryPage({
 
   // If none found with category filter, fetch by subcategory alone as fallback
   if (!rawProducts.length) {
-    rawProducts = await fetchProducts({ subcategory: subSlug }).catch(() => [])
+    rawProducts = (await fetchProducts({ subcategory: subSlug }).catch(() => []))
+      .filter((p) => isNotDummyProduct(p.slug))
   }
 
   let subcategoryProducts = rawProducts.map((p) => ({
@@ -146,31 +141,7 @@ export default async function SubcategoryPage({
   return (
     <SiteChrome>
       <main className="min-h-screen bg-background pt-28">
-        <section className="relative min-h-[420px] overflow-hidden sm:min-h-[480px]">
-          {heroImage && (
-            <img src={heroImage} alt={item} className="absolute inset-0 size-full object-cover" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent" />
-          <div className="relative mx-auto max-w-5xl px-5 py-20 text-center lg:py-28">
-            <Link
-              href={`/category/${catSlug}`}
-              className="group inline-flex items-center gap-2.5 rounded-full bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-md transition-all hover:bg-primary/85 hover:shadow-lg active:scale-[0.98]"
-            >
-              <ArrowLeft className="arrow-bounce size-4 shrink-0" />
-              Back to {category.label}
-            </Link>
-            <p className="mt-8 text-xs font-semibold uppercase tracking-[0.22em] text-white/70">
-              {category.label} / {item}
-            </p>
-            <h1 className="mx-auto mt-4 max-w-3xl font-sans text-4xl leading-tight tracking-tight text-white sm:text-6xl">
-              The {item.toLowerCase()} edit.
-            </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base leading-relaxed text-white/80">
-              Explore curated technology selected for {item.toLowerCase()}. Product details and purchase terms are available from the retailer.
-            </p>
-          </div>
-        </section>
-        <section className="mx-auto max-w-7xl px-5 py-14 lg:px-8 lg:py-20">
+        <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8 lg:py-10">
           <CategoryProductGrid
             products={subcategoryProducts.length ? subcategoryProducts as any : [] as any}
             title={`Shop ${item}`}

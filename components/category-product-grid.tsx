@@ -5,7 +5,7 @@ import { ProductCard } from '@/components/product-card'
 
 export function CategoryProductGrid({ products, title = 'Shop the edit' }: { products: Product[]; title?: string }) {
   return (
-    <section className="mt-12 border-t border-border/60 pt-10">
+    <section>
       <div className="flex items-end justify-between gap-6">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Curated Selection</p>

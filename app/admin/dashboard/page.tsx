@@ -321,8 +321,8 @@ function StatCard({ label, value, icon: Icon, trend, accent = false }: { label: 
 // ─── Admin Login Gate ────────────────────────────────────────────────────────
 function AdminLoginGate({ onLoginSuccess }: { onLoginSuccess: () => void }) {
   const { user, login, logout } = useAuth()
-  const [email, setEmail] = useState('admin@commonlys.com')
-  const [password, setPassword] = useState('admin123')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -388,7 +388,7 @@ function AdminLoginGate({ onLoginSuccess }: { onLoginSuccess: () => void }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@commonlys.com"
+                placeholder="Enter your admin email"
                 className="h-10 text-sm"
               />
             </div>
@@ -419,11 +419,6 @@ function AdminLoginGate({ onLoginSuccess }: { onLoginSuccess: () => void }) {
                 <span>Sign In to Admin</span>
               )}
             </Button>
-            <div className="mt-4 rounded-xl border border-dashed border-border p-3 bg-muted/30 text-center">
-              <p className="text-[11px] text-muted-foreground">
-                Default Credentials: <strong className="text-foreground">admin@commonlys.com</strong> / <strong className="text-foreground">admin123</strong>
-              </p>
-            </div>
           </form>
           <div className="mt-4 text-center">
             <Link href="/" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">

@@ -148,7 +148,7 @@ export default async function SubcategoryPage({
           />
 
           {!subcategoryProducts.length && (
-            <p className="mt-8 text-center text-muted-foreground">New picks for this category are coming soon.</p>
+            <p className="mt-8 text-center text-muted-foreground">New products for this category are coming soon.</p>
           )}
         </section>
       </main>

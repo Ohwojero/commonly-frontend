@@ -94,7 +94,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         rating: Number(raw.rating || 0).toFixed(1),
         reviewCount: raw.reviewCount ?? 0,
         images: raw.images || [],
-        category: raw.subcategory?.category?.label || raw.subcategory?.label || 'Curated Picks',
+        category: raw.subcategory?.category?.label || raw.subcategory?.label || 'Curated Products',
         categorySlug: raw.subcategory?.category?.slug || '',
         subcategory: raw.subcategory?.label,
         subcategorySlug: raw.subcategory?.slug,

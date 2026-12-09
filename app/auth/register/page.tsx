@@ -63,7 +63,7 @@ export default function RegisterPage() {
           <h2 className="mt-3 font-sans text-4xl">Create your account</h2>
           <div className="mt-4 rounded-lg bg-primary p-4 text-primary-foreground">
             <p className="text-sm leading-6">
-              Create an account to save your favorite products and keep your curated picks together.
+              Create an account to save your favorite products and keep your favorites together.
             </p>
             <p className="mt-3 text-xs leading-5 text-primary-foreground">
               As an Amazon Associate I earn from qualifying purchases.

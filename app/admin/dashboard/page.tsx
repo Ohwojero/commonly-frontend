@@ -862,7 +862,7 @@ export default function DashboardPage() {
       label: categoryForm.label.trim(),
       eyebrow: `The ${categoryForm.label.toLowerCase()} edit`,
       title: `Explore ${categoryForm.label.toLowerCase()} more intentionally.`,
-      description: `A considered collection of ${categoryForm.label.toLowerCase()} picks.`,
+      description: `A considered collection of ${categoryForm.label.toLowerCase()} products.`,
       image: categoryForm.image || (groups[0]?.image ?? FALLBACK_IMG),
     }
 

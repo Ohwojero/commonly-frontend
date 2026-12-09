@@ -152,7 +152,7 @@ export function RegisterGate({
                 </h2>
                 <p className={`mt-1.5 max-w-[34ch] text-sm leading-relaxed ${mode === 'register' ? 'text-primary-foreground' : 'text-foreground'}`}>
                   {mode === 'register'
-                    ? 'Create an account to save your favorite products and keep your curated picks together.'
+                    ? 'Create an account to save your favorite products and keep your favorites together.'
                     : 'Sign in to access your saved products and editorial favorites.'}
                 </p>
               </div>

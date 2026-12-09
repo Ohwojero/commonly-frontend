@@ -285,7 +285,7 @@ export function ProductGallery({
                       </span>
                       <div>
                         <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">
-                          More Curated Picks
+                          More Curated Products
                         </h3>
                         <p className="text-[11px] text-muted-foreground">
                           More products to explore

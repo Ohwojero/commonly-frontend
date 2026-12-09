@@ -85,7 +85,7 @@ export default async function CategoryPage({
           {categoryProducts.length ? (
             <CategoryProductGrid products={categoryProducts as any} title={`Shop ${category.label}`} />
           ) : (
-            <p className="text-muted-foreground">New picks are coming soon.</p>
+            <p className="text-muted-foreground">New products are coming soon.</p>
           )}
         </section>
       </main>

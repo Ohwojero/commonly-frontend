@@ -126,7 +126,7 @@ export function ComparisonTable({
                           productSlug={contender.slug || contender.name}
                           affiliateUrl={contender.affiliateUrl}
                           buttonLabel={
-                            contender.isWinner ? 'Buy Top Pick on Amazon' : 'View on Amazon'
+                            contender.isWinner ? 'Buy Top Product on Amazon' : 'View on Amazon'
                           }
                           buttonClassName={`w-full h-8 sm:h-9 rounded-full text-[11px] font-semibold uppercase tracking-wider transition-all shadow-xs ${
                             contender.isWinner
@@ -269,7 +269,7 @@ export function ComparisonTable({
               ''
             }
             affiliateUrl={guide.contenders.find((c) => c.isWinner)?.affiliateUrl || '#'}
-            buttonLabel="Shop Top Pick on Amazon"
+            buttonLabel="Shop Top Product on Amazon"
             buttonClassName="shrink-0 h-10 rounded-full bg-primary px-6 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:bg-primary/90 shadow-md transition-all whitespace-nowrap"
           />
         )}

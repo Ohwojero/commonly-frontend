@@ -390,13 +390,13 @@ export function SiteFooter() {
           </p>
           <div className="mt-4 flex flex-col gap-3 text-sm text-primary-foreground/80">
             <Link href="/#shop" className="hover:text-primary-foreground">
-              Shop all picks
+              Shop all products
             </Link>
             <Link href="/#categories" className="hover:text-primary-foreground">
               Curated Grid
             </Link>
             <Link href="/#featured-product" className="hover:text-primary-foreground">
-              Spotlight pick
+              Spotlight product
             </Link>
             <Link href="/auth/register" className="hover:text-primary-foreground">
               Join the community

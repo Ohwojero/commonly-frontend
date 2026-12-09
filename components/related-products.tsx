@@ -14,7 +14,7 @@ export function RelatedProducts({ products }: { products: Product[] }) {
           <h2 className="mt-2 font-sans text-3xl sm:text-4xl">You may also like</h2>
         </div>
         <Link href="/#shop" className="hidden items-center gap-2 text-xs uppercase tracking-widest font-semibold text-accent sm:flex">
-          View all picks <ArrowRight className="size-3.5" />
+          View all products <ArrowRight className="size-3.5" />
         </Link>
       </div>
       <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">

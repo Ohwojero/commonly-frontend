@@ -106,7 +106,7 @@ export function ProductCard({ product, onPreview }: ProductCardProps) {
 
         </div>
 
-        {/* Action Button: Check Price on Amazon */}
+        {/* Action Button: Buy on Amazon */}
         <div className="mt-3">
           <RegisterGate
             productSlug={product.slug}
@@ -114,7 +114,7 @@ export function ProductCard({ product, onPreview }: ProductCardProps) {
               product.affiliateUrl ||
               `https://www.amazon.com/s?k=${encodeURIComponent(`${product.brand} ${product.name}`)}`
             }
-            buttonLabel="Check Price on Amazon"
+            buttonLabel="Buy on Amazon"
             buttonClassName="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-xs font-semibold uppercase tracking-wider text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/90 hover:shadow active:scale-[0.99]"
           />
         </div>

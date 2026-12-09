@@ -378,7 +378,7 @@ export function StorefrontShell({
                         `${preview.brand || ''} ${preview.name || ''}`.trim()
                       )}`
                     }
-                    buttonLabel="Check Price on Amazon"
+                    buttonLabel="Buy on Amazon"
                     buttonClassName="flex h-12 sm:h-11 w-full items-center justify-center gap-2.5 rounded-full bg-primary px-5 text-sm sm:text-xs font-bold sm:font-semibold uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 shadow-md active:scale-[0.99]"
                   />
                   <Link

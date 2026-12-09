@@ -6,8 +6,8 @@ import { AuthProvider } from '@/lib/auth-store'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.commonlys.com'),
-  title: 'Commonlys. — Curated Product Directory',
-  description: 'Independent product curation for everyday technology, smart home, kitchen, automotive, and workspace gear.',
+  title: 'Curated Tech & Workspace Products | Commonlys',
+  description: 'Discover curated workspace and everyday tech products, from monitor arms and desk gear to smart-home and automotive devices. Explore product details and retailer links.',
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
@@ -15,16 +15,16 @@ export const metadata: Metadata = {
     apple: '/icon.svg',
   },
   openGraph: {
-    title: 'Commonlys. — Curated Product Directory',
-    description: 'Independent product curation for everyday technology, smart home, kitchen, automotive, and workspace gear.',
+    title: 'Curated Tech & Workspace Products | Commonlys',
+    description: 'Discover curated workspace and everyday tech products, from monitor arms and desk gear to smart-home and automotive devices. Explore product details and retailer links.',
     url: 'https://www.commonlys.com',
     siteName: 'Commonlys',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Commonlys. — Curated Product Directory',
-    description: 'Independent product curation for everyday technology, smart home, kitchen, automotive, and workspace gear.',
+    title: 'Curated Tech & Workspace Products | Commonlys',
+    description: 'Discover curated workspace and everyday tech products, from monitor arms and desk gear to smart-home and automotive devices. Explore product details and retailer links.',
   },
 }
 

@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 import { SiteChrome } from '@/components/site-header'
 import { CategoryProductGrid } from '@/components/category-product-grid'
 import { fetchCategory, fetchProducts, formatPrice } from '@/lib/api'
@@ -7,6 +8,37 @@ import { resolveCatalogSlugs, getNavGroupBySlug, getStorefrontRouteSlug } from '
 import { products as fallbackProducts, isNotDummyProduct } from '@/lib/products'
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }> | { slug: string }
+}): Promise<Metadata> {
+  const resolvedParams = params instanceof Promise ? await params : params
+  const slug = decodeURIComponent(resolvedParams?.slug || '').toLowerCase().trim()
+  const routeSlug = getStorefrontRouteSlug(slug)
+  const navGroup = getNavGroupBySlug(slug)
+  const categoryName = navGroup?.label || slug.replace(/-/g, ' ')
+  const title = navGroup?.tagline || `${categoryName} products`
+  const description =
+    navGroup?.description ||
+    `Explore ${categoryName} products, key features, and retailer links at Commonlys.`
+  const canonical = `/category/${routeSlug}`
+
+  return {
+    title: `${title} | Commonlys`,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title: `${title} | Commonlys`,
+      description,
+      url: canonical,
+      siteName: 'Commonlys',
+      type: 'website',
+      ...(navGroup?.image ? { images: [navGroup.image] } : {}),
+    },
+  }
+}
 
 export default async function CategoryPage({
   params,

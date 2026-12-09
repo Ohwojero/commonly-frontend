@@ -20,6 +20,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     urls.set(path, { url: new URL(path, siteUrl).toString() })
   }
 
+  const productMap = new Map<string, Product | ApiProduct>()
+  for (const product of fallbackProducts) {
+    if (isNotDummyProduct(product.slug)) productMap.set(product.slug, product)
+  }
+  for (const product of apiProducts) {
+    if (isNotDummyProduct(product.slug)) productMap.set(product.slug, product)
+  }
+  const liveProducts = Array.from(productMap.values())
+  const getProductCategorySlug = (product: Product | ApiProduct) =>
+    'createdAt' in product
+      ? product.subcategory?.category?.slug
+      : product.categorySlug
+  const getProductSubcategorySlug = (product: Product | ApiProduct) =>
+    'createdAt' in product
+      ? product.subcategory?.slug
+      : product.subcategorySlug
+  const getProductSubcategoryLabel = (product: Product | ApiProduct) =>
+    'createdAt' in product
+      ? product.subcategory?.label
+      : product.subcategory
+
   add('/')
   add('/about')
   add('/how-it-works')
@@ -29,37 +50,52 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   add('/affiliate-disclosure')
 
   for (const group of storefrontNavGroups) {
+    const hasGroupProducts = liveProducts.some((product) => {
+      const categorySlug = getProductCategorySlug(product)
+      const subcategorySlug = getProductSubcategorySlug(product)
+      return (
+        group.catalogSlugs.includes(categorySlug || '') ||
+        group.catalogSlugs.includes(subcategorySlug || '')
+      )
+    })
+    if (!hasGroupProducts) continue
+
     const categoryPath = `/category/${getStorefrontRouteSlug(group.slug)}`
     add(categoryPath)
     for (const niche of group.subNiches) {
-      add(`${categoryPath}/${niche.slug}`)
+      const nicheSlugs = new Set([niche.slug, ...niche.items.map(storefrontNavSlug)])
+      const hasNicheProducts = liveProducts.some((product) => (
+        nicheSlugs.has(getProductCategorySlug(product) || '') ||
+        nicheSlugs.has(getProductSubcategorySlug(product) || '') ||
+        niche.items.some(
+          (item) => item.toLowerCase() === getProductSubcategoryLabel(product)?.toLowerCase()
+        )
+      ))
+      if (hasNicheProducts) add(`${categoryPath}/${niche.slug}`)
     }
   }
 
   for (const category of categories) {
+    const categoryProducts = liveProducts.filter(
+      (product) => getProductCategorySlug(product) === category.slug
+    )
+    if (!categoryProducts.length) continue
+
     const categoryPath = `/category/${getStorefrontRouteSlug(category.slug)}`
     add(categoryPath)
     for (const subcategory of category.subcategories ?? []) {
-      add(`${categoryPath}/${subcategory.slug}`)
+      if (categoryProducts.some(
+        (product) => getProductSubcategorySlug(product) === subcategory.slug
+      )) {
+        add(`${categoryPath}/${subcategory.slug}`)
+      }
     }
   }
 
-  const productMap = new Map<string, Product | ApiProduct>()
-  for (const product of fallbackProducts) {
-    if (isNotDummyProduct(product.slug)) productMap.set(product.slug, product)
-  }
-  for (const product of apiProducts) {
-    if (isNotDummyProduct(product.slug)) productMap.set(product.slug, product)
-  }
-
-  for (const product of productMap.values()) {
+  for (const product of liveProducts) {
     add(`/products/${product.slug}`)
-    const categorySlug = 'createdAt' in product
-      ? product.subcategory?.category?.slug
-      : product.categorySlug
-    const subcategorySlug = 'createdAt' in product
-      ? product.subcategory?.slug
-      : product.subcategorySlug
+    const categorySlug = getProductCategorySlug(product)
+    const subcategorySlug = getProductSubcategorySlug(product)
     if (categorySlug && subcategorySlug) {
       add(
         `/category/${getStorefrontRouteSlug(categorySlug)}/${storefrontNavSlug(subcategorySlug)}`,

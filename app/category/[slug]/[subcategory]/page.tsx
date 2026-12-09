@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
 import { SiteChrome } from '@/components/site-header'
 import { CategoryProductGrid } from '@/components/category-product-grid'
 import { fetchCategory, fetchProducts, formatPrice } from '@/lib/api'
@@ -10,6 +11,48 @@ export const dynamic = 'force-dynamic'
 
 const toSlug = (str: string) =>
   str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+
+const searchLabels: Record<string, string> = {
+  'heavy-duty-arm-mounts': 'Monitor Arms',
+  '4k-ai-smart-dash-cams': 'AI Dash Cams',
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; subcategory: string }> | { slug: string; subcategory: string }
+}): Promise<Metadata> {
+  const resolvedParams = params instanceof Promise ? await params : params
+  const catSlug = decodeURIComponent(resolvedParams?.slug || '').toLowerCase().trim()
+  const subSlug = decodeURIComponent(resolvedParams?.subcategory || '').toLowerCase().trim()
+  const routeSlug = getStorefrontRouteSlug(catSlug)
+  const navGroup = getNavGroupBySlug(catSlug)
+  const subNiche = navGroup?.subNiches.find(
+    (niche) => niche.slug === subSlug || toSlug(niche.label) === subSlug
+  )
+  const navItem =
+    subNiche?.label ||
+    navGroup?.items.find((item) => toSlug(item) === subSlug) ||
+    subSlug.replace(/-/g, ' ')
+  const itemName = searchLabels[subSlug] || navItem
+  const title = `${itemName} products`
+  const description = `Explore ${itemName} products, features, and buying details from Commonlys.`
+  const canonical = `/category/${routeSlug}/${subSlug}`
+
+  return {
+    title: `${title} | Commonlys`,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title: `${title} | Commonlys`,
+      description,
+      url: canonical,
+      siteName: 'Commonlys',
+      type: 'website',
+      ...(navGroup?.image ? { images: [navGroup.image] } : {}),
+    },
+  }
+}
 
 export default async function SubcategoryPage({
   params,
@@ -90,6 +133,7 @@ export default async function SubcategoryPage({
     }
   }
   category.slug = routeSlug
+  item = searchLabels[subSlug] || item
 
   // Fetch products filtered by subcategory across all catalogSlugs
   const rawProductsArrays = await Promise.all(

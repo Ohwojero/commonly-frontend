@@ -9,7 +9,7 @@ export function CategoryProductGrid({ products, title = 'Shop the edit' }: { pro
       <div className="flex items-end justify-between gap-6">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Curated Selection</p>
-          <h2 className="mt-2 font-sans text-3xl sm:text-4xl tracking-tight">{title}</h2>
+          <h1 className="mt-2 font-sans text-3xl sm:text-4xl tracking-tight">{title}</h1>
         </div>
       </div>
       <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">

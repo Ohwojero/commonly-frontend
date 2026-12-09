@@ -7,6 +7,18 @@ import { SiteChrome } from '@/components/site-header'
 
 export const dynamic = 'force-dynamic'
 
+function getMetaDescription(description: string | undefined, productName: string): string {
+  const text = (description || `View features and buying details for ${productName} at Commonlys.`)
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  if (text.length <= 160) return text
+  const shortened = text.slice(0, 157)
+  const lastSpace = shortened.lastIndexOf(' ')
+  return `${shortened.slice(0, lastSpace > 0 ? lastSpace : 157).trimEnd()}...`
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -17,6 +29,7 @@ export async function generateMetadata({
   if (!isNotDummyProduct(decodedSlug)) {
     return {
       title: 'Product Not Found | Commonlys',
+      robots: { index: false, follow: true },
     }
   }
 
@@ -37,19 +50,20 @@ export async function generateMetadata({
   if (!product) {
     return {
       title: 'Product Not Found | Commonlys',
+      robots: { index: false, follow: true },
     }
   }
 
   const title = `${product.name} | Commonlys`
-  const description =
-    product.description ||
-    `Curated high-performance gear: ${product.name} with specifications and direct Amazon fulfillment.`
-  const url = `https://www.commonlys.com/products/${product.slug}`
+  const description = getMetaDescription(product.description, product.name)
+  const canonical = `/products/${encodeURIComponent(product.slug)}`
+  const url = `https://www.commonlys.com${canonical}`
   const image = product.image || '/luxury-placeholder.svg'
 
   return {
     title,
     description,
+    alternates: { canonical },
     openGraph: {
       title,
       description,
@@ -63,7 +77,7 @@ export async function generateMetadata({
           alt: product.name,
         },
       ],
-      type: 'article',
+      type: 'website',
     },
     twitter: {
       card: 'summary_large_image',

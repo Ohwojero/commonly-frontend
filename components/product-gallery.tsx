@@ -359,7 +359,7 @@ export function ProductGallery({
                               item.affiliateUrl ||
                               `https://www.amazon.com/s?k=${encodeURIComponent(`${item.brand || ''} ${item.name || ''}`.trim())}`
                             }
-                            buttonLabel="Buy on Amazon"
+                            buttonLabel="Check Price on Amazon"
                             buttonClassName="flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground shadow-2xs transition-all hover:bg-primary/90 active:scale-[0.99]"
                           />
                         </div>
@@ -630,7 +630,7 @@ export function ProductGallery({
                   <RegisterGate
                     productSlug={product.slug}
                     affiliateUrl={effectiveAffiliateUrl}
-                    buttonLabel="Buy on Amazon"
+                    buttonLabel="Check Price on Amazon"
                     buttonClassName="w-full inline-flex h-14 sm:h-12 items-center justify-center gap-2.5 rounded-full bg-primary px-7 text-sm font-bold uppercase tracking-wider text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg active:scale-[0.99]"
                   />
                 </div>
@@ -685,7 +685,7 @@ export function ProductGallery({
               <RegisterGate
                 productSlug={product.slug}
                 affiliateUrl={effectiveAffiliateUrl}
-                buttonLabel="Buy on Amazon"
+                buttonLabel="Check Price on Amazon"
                 buttonClassName="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-md active:scale-95"
               />
             </div>

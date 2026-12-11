@@ -1,7 +1,5 @@
 // Central API client for the Commonlys NestJS backend
 
-import { getCookieConsent } from '@/lib/cookie-consent'
-
 const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -374,39 +372,4 @@ export function logActivity(dto: {
     method: 'POST',
     body: JSON.stringify(dto),
   })
-}
-
-export function trackAffiliateClick(productSlug?: string): void {
-  if (typeof window === 'undefined' || getCookieConsent() !== 'accepted') return
-
-  const payload = JSON.stringify({
-    eventType: 'affiliate_click',
-    eventName: 'Outbound affiliate link click',
-    productSlug: productSlug || undefined,
-  })
-
-  try {
-    fetch('/api/activity', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: payload,
-      keepalive: true,
-    }).catch(() => {
-      fetch(`${BASE}/activity`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-        keepalive: true,
-      }).catch(() => {})
-    })
-  } catch {
-    try {
-      fetch(`${BASE}/activity`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-        keepalive: true,
-      }).catch(() => {})
-    } catch {}
-  }
 }

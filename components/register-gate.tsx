@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { ExternalLink, Eye, EyeOff, Sparkles, X } from 'lucide-react'
 import { useAuth } from '@/lib/auth-store'
-import { trackAffiliateClick } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { CountrySelect } from '@/components/ui/country-select'
@@ -135,7 +134,6 @@ export function RegisterGate({
             href={outboundUrl}
             target="_blank"
             rel="sponsored nofollow noopener noreferrer"
-            onClick={() => trackAffiliateClick(productSlug)}
             className={
               buttonClassName ||
               'inline-flex h-14 sm:h-11 items-center justify-center gap-2.5 rounded-full bg-primary px-8 text-sm sm:text-xs font-bold sm:font-semibold uppercase tracking-wider text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg active:scale-[0.99]'
@@ -144,11 +142,6 @@ export function RegisterGate({
             <span>{buttonLabel}</span>
             <ExternalLink className="size-4 sm:size-3.5 opacity-80 shrink-0" />
           </a>
-          {affiliateUrl && !amazonDestination && (
-            <span role="status" className="mt-1 text-xs text-muted-foreground">
-              Affiliate link unavailable; showing Amazon search results.
-            </span>
-          )}
         </>
       )}
 

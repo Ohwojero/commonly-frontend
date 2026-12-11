@@ -12,7 +12,6 @@ import {
   getStorefrontRouteSlug,
   type StorefrontNavGroup,
 } from '@/lib/storefront-navigation'
-import { COOKIE_CONSENT_SETTINGS_EVENT } from '@/lib/cookie-consent'
 
 function DropdownGroup({
   group,
@@ -469,13 +468,6 @@ export function SiteFooter() {
             <Link href="/privacy-policy" className="underline underline-offset-2 hover:text-primary-foreground">Privacy</Link>
             <Link href="/terms" className="underline underline-offset-2 hover:text-primary-foreground">Terms</Link>
             <Link href="/affiliate-disclosure" className="underline underline-offset-2 hover:text-primary-foreground">Affiliate disclosure</Link>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event(COOKIE_CONSENT_SETTINGS_EVENT))}
-              className="underline underline-offset-2 hover:text-primary-foreground"
-            >
-              Cookie settings
-            </button>
           </div>
           <span className="max-w-md text-center leading-relaxed sm:text-right">
             As an Amazon Associate I earn from qualifying purchases. Check Amazon for current prices,

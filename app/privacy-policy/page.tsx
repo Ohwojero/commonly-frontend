@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { SiteChrome } from '@/components/site-header'
-import { COOKIE_CONSENT_SETTINGS_EVENT } from '@/lib/cookie-consent'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -19,28 +18,17 @@ export default function PrivacyPolicyPage() {
               <p className="mt-2">
                 If you create an account, Commonlys processes the email address and password you
                 submit, and any name or location you choose to provide. Sign-in and registration
-                activity may be logged for account and service administration. When you use an
-                affiliate link after accepting optional tracking, our click event records the
-                product slug; it does not include your email address or location.
+                activity may be logged for account and service administration.
               </p>
             </section>
             <section>
-              <h2 className="text-lg font-semibold text-foreground">Browser storage and optional services</h2>
+              <h2 className="text-lg font-semibold text-foreground">Browser storage</h2>
               <p className="mt-2">
-                Account sessions and your privacy choice are stored in your browser. Essential
-                account storage is used to provide sign-in features. If you accept optional
-                tracking, Vercel Analytics may load and product-link clicks may be recorded to
-                understand site activity. These click events do not include your email address or
-                location. You can choose essential-only or change your choice using the cookie
-                settings control in the footer.
+                Sign-in tokens are stored in your browser&apos;s local storage to support account
+                features. Commonlys does not use browser cookies or third-party analytics for
+                preferences or visit tracking. Retailer sites may use their own cookies when you
+                follow an external link; their practices are outside Commonlys&apos; control.
               </p>
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new Event(COOKIE_CONSENT_SETTINGS_EVENT))}
-                className="mt-3 font-medium text-foreground underline underline-offset-4"
-              >
-                Open cookie settings
-              </button>
             </section>
             <section>
               <h2 className="text-lg font-semibold text-foreground">Retailer links</h2>
@@ -57,9 +45,9 @@ export default function PrivacyPolicyPage() {
             <section>
               <h2 className="text-lg font-semibold text-foreground">Use, retention, and requests</h2>
               <p className="mt-2">
-                Information is used to operate accounts, maintain service and security records, and
-                understand product-link activity. It is retained as needed for those purposes and
-                applicable obligations. To ask about, correct, or request deletion of account
+                Information is used to operate accounts and maintain service and security records.
+                It is retained as needed for those purposes and applicable obligations. To ask
+                about, correct, or request deletion of account
                 information, contact{' '}
                 <a className="text-foreground underline underline-offset-4" href="mailto:ohwojerogodstime@gmail.com">
                   ohwojerogodstime@gmail.com

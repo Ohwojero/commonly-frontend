@@ -28,6 +28,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // On mount, restore session from localStorage
   useEffect(() => {
+    localStorage.removeItem('commonlys_cookie_consent')
+    localStorage.removeItem('commonly_cookie_consent')
     const stored =
       localStorage.getItem('commonlys_token') || localStorage.getItem('commonly_token')
     if (stored) {

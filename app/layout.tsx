@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import { CookieBanner } from '@/components/cookie-banner'
-import { OptionalTrackingScripts } from '@/components/optional-tracking-scripts'
 import { AuthProvider } from '@/lib/auth-store'
 
 export const metadata: Metadata = {
@@ -47,8 +45,6 @@ export default function RootLayout({
       <body className="antialiased" suppressHydrationWarning>
         <AuthProvider>
           {children}
-          <CookieBanner />
-          <OptionalTrackingScripts />
         </AuthProvider>
       </body>
       

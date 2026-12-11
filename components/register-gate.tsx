@@ -21,10 +21,28 @@ export interface RegisterGateProps {
   initialMode?: 'register' | 'login'
 }
 
+function getAmazonDestination(affiliateUrl?: string): string | null {
+  if (!affiliateUrl) return null
+
+  try {
+    const url = new URL(affiliateUrl)
+    if (
+      url.protocol === 'https:' &&
+      ['amazon.com', 'www.amazon.com'].includes(url.hostname.toLowerCase()) &&
+      !url.username &&
+      !url.password
+    ) {
+      return url.toString()
+    }
+  } catch {}
+
+  return null
+}
+
 export function RegisterGate({
   productSlug,
   affiliateUrl,
-  buttonLabel = 'Buy on Amazon',
+  buttonLabel = 'View At Amazon',
   buttonClassName,
   isOpen: controlledOpen,
   onClose: controlledOnClose,
@@ -69,10 +87,10 @@ export function RegisterGate({
     setForm({ name: '', email: '', password: '', location: '' })
   }
 
+  const amazonDestination = getAmazonDestination(affiliateUrl)
   const outboundUrl =
-    affiliateUrl && /^https:\/\/\S+$/i.test(affiliateUrl)
-      ? affiliateUrl
-      : `https://www.amazon.com/s?k=${encodeURIComponent(productSlug?.trim() || buttonLabel)}`
+    amazonDestination ||
+    `https://www.amazon.com/s?k=${encodeURIComponent(productSlug?.trim() || buttonLabel)}`
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -112,19 +130,26 @@ export function RegisterGate({
   return (
     <>
       {showTrigger && (
-        <a
-          href={outboundUrl}
-          target="_blank"
-          rel="sponsored nofollow noopener noreferrer"
-          onClick={() => trackAffiliateClick(productSlug)}
-          className={
-            buttonClassName ||
-            'inline-flex h-14 sm:h-11 items-center justify-center gap-2.5 rounded-full bg-primary px-8 text-sm sm:text-xs font-bold sm:font-semibold uppercase tracking-wider text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg active:scale-[0.99]'
-          }
-        >
-          <span>{buttonLabel}</span>
-          <ExternalLink className="size-4 sm:size-3.5 opacity-80 shrink-0" />
-        </a>
+        <>
+          <a
+            href={outboundUrl}
+            target="_blank"
+            rel="sponsored nofollow noopener noreferrer"
+            onClick={() => trackAffiliateClick(productSlug)}
+            className={
+              buttonClassName ||
+              'inline-flex h-14 sm:h-11 items-center justify-center gap-2.5 rounded-full bg-primary px-8 text-sm sm:text-xs font-bold sm:font-semibold uppercase tracking-wider text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg active:scale-[0.99]'
+            }
+          >
+            <span>{buttonLabel}</span>
+            <ExternalLink className="size-4 sm:size-3.5 opacity-80 shrink-0" />
+          </a>
+          {affiliateUrl && !amazonDestination && (
+            <span role="status" className="mt-1 text-xs text-muted-foreground">
+              Affiliate link unavailable; showing Amazon search results.
+            </span>
+          )}
+        </>
       )}
 
       {mounted && open && createPortal(

@@ -29,9 +29,10 @@ export default function PrivacyPolicyPage() {
               <p className="mt-2">
                 Account sessions and your privacy choice are stored in your browser. Essential
                 account storage is used to provide sign-in features. If you accept optional
-                tracking, Vercel Analytics and Skimlinks may load to provide site analytics and
-                affiliate attribution. You can choose essential-only or change your choice using
-                the cookie settings control in the footer.
+                tracking, Vercel Analytics may load and product-link clicks may be recorded to
+                understand site activity. These click events do not include your email address or
+                location. You can choose essential-only or change your choice using the cookie
+                settings control in the footer.
               </p>
               <button
                 type="button"

@@ -21,6 +21,8 @@ import { storefrontNavGroups, storefrontNavSlug } from '@/lib/storefront-navigat
 import { products as fallbackProducts, isNotDummyProduct } from '@/lib/products'
 import type { Product } from '@/lib/products'
 
+const INITIAL_PRODUCT_LIMIT = 8
+
 function shuffleProducts(products: Product[]): Product[] {
   const shuffled = [...products]
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -43,6 +45,7 @@ export function StorefrontShell({
   const [preview, setPreview] = useState<Product | null>(null)
   const [activeTabKey, setActiveTabKey] = useState('')
   const [activeGroupSlug, setActiveGroupSlug] = useState<string | null>(null)
+  const [showAllProducts, setShowAllProducts] = useState(false)
   const [emailInput, setEmailInput] = useState('')
   const [emailSubscribed, setEmailSubscribed] = useState(false)
   const [allProducts, setAllProducts] = useState<Product[]>(() => {
@@ -104,7 +107,6 @@ export function StorefrontShell({
               (p.subcategory && p.subcategory.toLowerCase() === item.toLowerCase())
             )
           })
-
           return directMatch || itemMatch
         }
 
@@ -127,6 +129,9 @@ export function StorefrontShell({
       p.categorySlug === activeTab.subcategorySlug
     )
   })
+  const visibleProducts = showAllProducts
+    ? filteredProducts
+    : filteredProducts.slice(0, INITIAL_PRODUCT_LIMIT)
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault()
@@ -155,6 +160,7 @@ export function StorefrontShell({
                 if (!q) {
                   setActiveGroupSlug(null)
                   setActiveTabKey('')
+                  setShowAllProducts(false)
                   return
                 }
                 const matchGroup = storefrontNavGroups.find((g) =>
@@ -162,6 +168,7 @@ export function StorefrontShell({
                 )
                 if (matchGroup) {
                   setActiveGroupSlug(matchGroup.slug)
+                  setShowAllProducts(false)
                 }
               }}
             />
@@ -198,6 +205,7 @@ export function StorefrontShell({
                 onClick={() => {
                   setActiveGroupSlug(null)
                   setActiveTabKey('')
+                  setShowAllProducts(false)
                 }}
                 className={`rounded-full px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-[13px] font-black uppercase tracking-wider transition-all shadow-xs ${
                   !activeGroupSlug && !activeTabKey
@@ -216,6 +224,7 @@ export function StorefrontShell({
                     onClick={() => {
                       setActiveTabKey('')
                       setActiveGroupSlug((current) => (current === group.slug ? null : group.slug))
+                      setShowAllProducts(false)
                     }}
                     className={`rounded-full px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-[13px] font-black uppercase tracking-wider transition-all shadow-xs ${
                       isSelected
@@ -235,7 +244,10 @@ export function StorefrontShell({
             <div className="flex flex-wrap items-center gap-2 pt-3.5 pb-2.5 border-b border-border/40">
               <button
                 type="button"
-                onClick={() => setActiveTabKey('')}
+                onClick={() => {
+                  setActiveTabKey('')
+                  setShowAllProducts(false)
+                }}
                 className={`rounded-full px-3.5 py-1 text-xs font-normal transition-all ${
                   !activeTabKey
                     ? 'bg-accent/15 text-accent font-medium border border-accent/30 shadow-xs'
@@ -254,6 +266,7 @@ export function StorefrontShell({
                       type="button"
                       onClick={() => {
                         setActiveTabKey((cur) => (cur === sn.slug ? '' : sn.slug))
+                        setShowAllProducts(false)
                       }}
                       className={`rounded-full px-3.5 py-1 text-xs font-normal transition-all ${
                         isSubSelected
@@ -280,6 +293,7 @@ export function StorefrontShell({
                   onClick={() => {
                     setActiveGroupSlug(null)
                     setActiveTabKey('')
+                    setShowAllProducts(false)
                   }}
                   className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground"
                 >
@@ -287,7 +301,7 @@ export function StorefrontShell({
                 </button>
               </div>
             ) : (
-              filteredProducts.map((product) => (
+              visibleProducts.map((product) => (
                 <ProductCard
                   key={product.slug}
                   product={product as any}
@@ -296,6 +310,18 @@ export function StorefrontShell({
               ))
             )}
           </div>
+          {filteredProducts.length > INITIAL_PRODUCT_LIMIT && (
+            <div className="mt-10 flex justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowAllProducts((showAll) => !showAll)}
+                className="rounded-full px-6 text-xs font-semibold uppercase tracking-wider"
+              >
+                {showAllProducts ? 'Show fewer products' : 'View all products'}
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Newsletter Section */}
@@ -378,7 +404,7 @@ export function StorefrontShell({
                         `${preview.brand || ''} ${preview.name || ''}`.trim()
                       )}`
                     }
-                    buttonLabel="Buy on Amazon"
+                    buttonLabel="View At Amazon"
                     buttonClassName="flex h-12 sm:h-11 w-full items-center justify-center gap-2.5 rounded-full bg-primary px-5 text-sm sm:text-xs font-bold sm:font-semibold uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 shadow-md active:scale-[0.99]"
                   />
                   <Link

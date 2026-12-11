@@ -120,14 +120,12 @@ export function ComparisonTable({
                         </div>
                       </div>
 
-                      {/* Buy on Amazon CTA */}
+                      {/* Amazon product link */}
                       <div className="mt-3.5 w-full">
                         <RegisterGate
                           productSlug={contender.slug || contender.name}
                           affiliateUrl={contender.affiliateUrl}
-                          buttonLabel={
-                            contender.isWinner ? 'Buy Top Product on Amazon' : 'View on Amazon'
-                          }
+                          buttonLabel="View At Amazon"
                           buttonClassName={`w-full h-8 sm:h-9 rounded-full text-[11px] font-semibold uppercase tracking-wider transition-all shadow-xs ${
                             contender.isWinner
                               ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-md'
@@ -269,7 +267,7 @@ export function ComparisonTable({
               ''
             }
             affiliateUrl={guide.contenders.find((c) => c.isWinner)?.affiliateUrl || '#'}
-            buttonLabel="Shop Top Product on Amazon"
+            buttonLabel="View At Amazon"
             buttonClassName="shrink-0 h-10 rounded-full bg-primary px-6 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:bg-primary/90 shadow-md transition-all whitespace-nowrap"
           />
         )}

@@ -54,7 +54,7 @@ export function CookieBanner() {
               Privacy &amp; Cookie Choices
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              Essential account storage works by default. If you accept, we record product-link clicks and load Vercel Analytics and Skimlinks. Amazon links work either way.
+              Essential account storage works by default. If you accept, we record product-link clicks and load Vercel Analytics. Amazon links work either way.
             </p>
             <div className="mt-2 flex gap-4 text-[11px] text-muted-foreground">
               <Link href="/privacy-policy" className="underline underline-offset-2 hover:text-foreground">

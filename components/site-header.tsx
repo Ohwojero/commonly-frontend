@@ -196,7 +196,7 @@ function DropdownGroup({
                               : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
                           }`}
                         >
-                          <span className="truncate">{item}</span>
+                          <span className="truncate">Best {item}</span>
                           {isItemActive && (
                             <span className="size-1.5 rounded-full bg-accent shrink-0 ml-1.5" />
                           )}

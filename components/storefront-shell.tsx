@@ -17,8 +17,8 @@ import { Input } from '@/components/ui/input'
 import { SiteHeader, SiteFooter } from '@/components/site-header'
 import { ProductCard } from '@/components/product-card'
 import { RegisterGate } from '@/components/register-gate'
-import { storefrontNavGroups, storefrontNavSlug } from '@/lib/storefront-navigation'
-import { products as fallbackProducts, isNotDummyProduct } from '@/lib/products'
+import { siteNav, CATEGORY_SLUG_MAP } from '@/lib/site-config'
+import { products as fallbackProducts } from '@/lib/products'
 import type { Product } from '@/lib/products'
 
 const INITIAL_PRODUCT_LIMIT = 8
@@ -52,7 +52,7 @@ export function StorefrontShell({
     if (initialProducts && initialProducts.length > 0) return initialProducts
     return (fallbackProducts as any[]).map((p) => ({
       ...p,
-      categorySlug: p.categorySlug || 'personal-edit',
+      categorySlug: CATEGORY_SLUG_MAP[p.categorySlug || ''] || p.categorySlug || 'smart-home',
       prime: !!p.affiliateUrl,
       isSpotlight: !!p.isSpotlight,
     }))
@@ -62,73 +62,18 @@ export function StorefrontShell({
     setAllProducts((currentProducts) => shuffleProducts(currentProducts))
   }, [])
 
-  const dynamicFilterTabs = storefrontNavGroups.flatMap((group) => [
-    {
-      key: `group:${group.slug}`,
-      label: `All ${group.label}`,
-      groupSlug: group.slug,
-      subcategorySlug: '',
-    },
-    ...group.subNiches.map((sn) => ({
-      key: `subniche:${group.slug}:${sn.slug}`,
-      label: sn.label,
-      groupSlug: group.slug,
-      subcategorySlug: sn.slug,
-    })),
-  ])
+  // Category filter tabs from new siteNav
+  const categoryNavItems = siteNav.filter(
+    (item) => !['compare', 'reviews'].includes(item.href.replace('/', ''))
+  )
 
   const filteredProducts = allProducts.filter((p) => {
-    const activeGroup = storefrontNavGroups.find((group) => group.slug === activeGroupSlug)
-    if (activeGroup) {
-      const matchCategory =
-        activeGroup.catalogSlugs.includes(p.categorySlug || '') ||
-        activeGroup.catalogSlugs.includes(p.subcategorySlug || '') ||
-        activeGroup.subNiches.some(
-          (sn) =>
-            sn.slug === p.subcategorySlug ||
-            sn.slug === p.categorySlug ||
-            sn.items.some((item) => storefrontNavSlug(item) === p.subcategorySlug)
-        )
-      if (!matchCategory) return false
-
-      if (activeTabKey) {
-        const matchingSubNiche = activeGroup.subNiches.find((sn) => sn.slug === activeTabKey)
-        if (matchingSubNiche) {
-          const directMatch =
-            p.subcategorySlug === matchingSubNiche.slug ||
-            p.categorySlug === matchingSubNiche.slug ||
-            (p.subcategory && p.subcategory.toLowerCase() === matchingSubNiche.label.toLowerCase())
-
-          const itemMatch = matchingSubNiche.items.some((item) => {
-            const itemSlug = storefrontNavSlug(item)
-            return (
-              itemSlug === p.subcategorySlug ||
-              itemSlug === p.categorySlug ||
-              (p.subcategory && p.subcategory.toLowerCase() === item.toLowerCase())
-            )
-          })
-          return directMatch || itemMatch
-        }
-
-        return (
-          p.subcategorySlug === activeTabKey ||
-          p.categorySlug === activeTabKey
-        )
-      }
-      return true
-    }
-
-    const activeTab = dynamicFilterTabs.find((tab) => tab.key === activeTabKey)
-    if (!activeTab) return true
-    if (activeTab.key.startsWith('group:')) {
-      const g = storefrontNavGroups.find((gr) => gr.slug === activeTab.groupSlug)
-      return g ? g.catalogSlugs.includes(p.categorySlug || '') : true
-    }
-    return (
-      p.subcategorySlug === activeTab.subcategorySlug ||
-      p.categorySlug === activeTab.subcategorySlug
-    )
+    if (!activeGroupSlug) return true
+    const raw = p.categorySlug || ''
+    const slug = CATEGORY_SLUG_MAP[raw] || raw
+    return slug === activeGroupSlug || slug.startsWith(activeGroupSlug + '/')
   })
+
   const visibleProducts = showAllProducts
     ? filteredProducts
     : filteredProducts.slice(0, INITIAL_PRODUCT_LIMIT)
@@ -140,7 +85,9 @@ export function StorefrontShell({
     setEmailInput('')
   }
 
-  const activeGroupName = storefrontNavGroups.find((g) => g.slug === activeGroupSlug)?.label
+  const activeGroupName = categoryNavItems.find(
+    (g) => g.href === `/${activeGroupSlug}`
+  )?.label
 
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
@@ -163,11 +110,11 @@ export function StorefrontShell({
                   setShowAllProducts(false)
                   return
                 }
-                const matchGroup = storefrontNavGroups.find((g) =>
-                  g.label.toLowerCase().includes(q) || g.items.some((it) => it.toLowerCase().includes(q))
+                const matchGroup = categoryNavItems.find((g) =>
+                  g.label.toLowerCase().includes(q)
                 )
                 if (matchGroup) {
-                  setActiveGroupSlug(matchGroup.slug)
+                  setActiveGroupSlug(matchGroup.href.replace('/', ''))
                   setShowAllProducts(false)
                 }
               }}
@@ -193,7 +140,7 @@ export function StorefrontShell({
                 <Sparkles className="size-3" />
                 <span>Curated product collection</span>
               </div>
-              <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-foreground">
+              <h1 className="font-sans text-2xl sm:text-4xl font-semibold tracking-tight text-foreground">
                 {activeGroupName || 'Curated Products'}
               </h1>
             </div>
@@ -207,29 +154,30 @@ export function StorefrontShell({
                   setActiveTabKey('')
                   setShowAllProducts(false)
                 }}
-                className={`rounded-full px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-[13px] font-black uppercase tracking-wider transition-all shadow-xs ${
+                className={`rounded-full px-3 py-1.5 text-[11px] font-medium transition-all ${
                   !activeGroupSlug && !activeTabKey
-                    ? 'bg-foreground text-background shadow-md'
-                    : 'border-2 border-border/80 bg-background text-foreground hover:border-foreground'
+                    ? 'bg-foreground text-background'
+                    : 'border border-border/80 bg-background text-foreground hover:border-foreground'
                 }`}
               >
                 All Products
               </button>
-              {storefrontNavGroups.map((group) => {
-                const isSelected = activeGroupSlug === group.slug
+              {categoryNavItems.map((group) => {
+                const groupSlug = group.href.replace('/', '')
+                const isSelected = activeGroupSlug === groupSlug
                 return (
                   <button
-                    key={group.slug}
+                    key={groupSlug}
                     type="button"
                     onClick={() => {
                       setActiveTabKey('')
-                      setActiveGroupSlug((current) => (current === group.slug ? null : group.slug))
+                      setActiveGroupSlug((current) => (current === groupSlug ? null : groupSlug))
                       setShowAllProducts(false)
                     }}
-                    className={`rounded-full px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-[13px] font-black uppercase tracking-wider transition-all shadow-xs ${
+                    className={`rounded-full px-3 py-1.5 text-[11px] font-medium transition-all ${
                       isSelected
-                        ? 'bg-foreground text-background shadow-md'
-                        : 'border-2 border-border/80 bg-background text-foreground hover:border-foreground'
+                        ? 'bg-foreground text-background'
+                        : 'border border-border/80 bg-background text-foreground hover:border-foreground'
                     }`}
                   >
                     {group.label}
@@ -239,47 +187,7 @@ export function StorefrontShell({
             </div>
           </div>
 
-          {/* Sub-niche pills when a category is selected */}
-          {activeGroupSlug && (
-            <div className="flex flex-wrap items-center gap-2 pt-3.5 pb-2.5 border-b border-border/40">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTabKey('')
-                  setShowAllProducts(false)
-                }}
-                className={`rounded-full px-3.5 py-1 text-xs font-normal transition-all ${
-                  !activeTabKey
-                    ? 'bg-accent/15 text-accent font-medium border border-accent/30 shadow-xs'
-                    : 'bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground border border-transparent'
-                }`}
-              >
-                All {activeGroupName}
-              </button>
-              {storefrontNavGroups
-                .find((g) => g.slug === activeGroupSlug)
-                ?.subNiches.map((sn) => {
-                  const isSubSelected = activeTabKey === sn.slug
-                  return (
-                    <button
-                      key={sn.slug}
-                      type="button"
-                      onClick={() => {
-                        setActiveTabKey((cur) => (cur === sn.slug ? '' : sn.slug))
-                        setShowAllProducts(false)
-                      }}
-                      className={`rounded-full px-3.5 py-1 text-xs font-normal transition-all ${
-                        isSubSelected
-                          ? 'bg-accent/15 text-accent font-medium border border-accent/30 shadow-xs'
-                          : 'bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground border border-transparent'
-                      }`}
-                    >
-                      {sn.label}
-                    </button>
-                  )
-                })}
-            </div>
-          )}
+          {/* Sub-category pills removed — new nav uses top-level slugs */}
 
           {/* Products Grid directly */}
           <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">

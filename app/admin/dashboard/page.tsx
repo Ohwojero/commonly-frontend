@@ -64,6 +64,15 @@ import {
   uploadImageFile,
   type ApiMediaItem,
 } from '@/lib/api'
+import {
+  type ReviewItem,
+  type ReviewCategory,
+  getReviews,
+  upsertReview,
+  deleteReview,
+  getPageTitle,
+  savePageTitle,
+} from '@/lib/reviews-store'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const STORAGE_KEYS = {
@@ -78,7 +87,7 @@ const emptyProduct: ProductForm = {
   image: '', images: [], affiliateUrl: '', description: '',
   highlights: '', itemDetails: '', specs: '', tags: '',
   rating: '5.0', views: '0',
-  prime: false, isSpotlight: false,
+  pros: '', cons: '',
 }
 
 type ProductForm = {
@@ -86,10 +95,30 @@ type ProductForm = {
   image: string; images: string[]; affiliateUrl: string; description: string
   highlights: string; itemDetails: string; specs: string
   tags: string; rating: string; views: string
-  prime: boolean; isSpotlight: boolean
+  pros: string; cons: string
 }
 
-type View = 'overview' | 'catalog' | 'categories' | 'media' | 'activity' | 'settings'
+type View = 'overview' | 'catalog' | 'categories' | 'media' | 'activity' | 'reviews' | 'settings'
+
+const emptyReview: Omit<ReviewItem, 'id'> = {
+  category: 'chairs',
+  rank: 1,
+  badge: 'BEST OVERALL',
+  name: '',
+  highlight: '',
+  subTitle: '',
+  amazon: '',
+  secretlab: '',
+  andaseat: '',
+  seatType: '',
+  recline: '',
+  surface: '',
+  material: '',
+  weightCapacity: '',
+  warranty: '',
+  pros: [],
+  cons: [],
+}
 
 interface ActivityItem {
   id: string; eventName: string; eventType: string; email?: string
@@ -183,7 +212,7 @@ function ImagePicker({ value, onChange, label = 'Image' }: { value: string; onCh
         ) : (
           <>
             <Upload className="size-5 text-muted-foreground" />
-            <p className="text-xs text-muted-foreground">{uploading ? 'Uploading to Supabase…' : 'Click to upload'}</p>
+            <p className="text-xs text-muted-foreground">{uploading ? 'Uploading to Cloudinary…' : 'Click to upload'}</p>
           </>
         )}
       </div>
@@ -471,6 +500,23 @@ export default function DashboardPage() {
   const [editingSubcategory, setEditingSubcategory] = useState<{ slug: string; label: string; categorySlug: string } | null>(null)
   const [syncingErgonomicSubcategories, setSyncingErgonomicSubcategories] = useState(false)
 
+  // — Reviews state
+  const [reviewItems, setReviewItems] = useState<ReviewItem[]>([])
+  const [reviewTab, setReviewTab] = useState<ReviewCategory>('chairs')
+  const [reviewForm, setReviewForm] = useState<Omit<ReviewItem, 'id'>>(emptyReview)
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null)
+  const [showReviewForm, setShowReviewForm] = useState(false)
+  const [reviewProsInput, setReviewProsInput] = useState('')
+  const [reviewConsInput, setReviewConsInput] = useState('')
+  const [chairsPageTitle, setChairsPageTitle] = useState('')
+  const [desksPageTitle, setDesksPageTitle] = useState('')
+
+  useEffect(() => {
+    setReviewItems(getReviews())
+    setChairsPageTitle(getPageTitle('chairs'))
+    setDesksPageTitle(getPageTitle('desks'))
+  }, [])
+
   // — Fetch live media from database
   const reloadMedia = async () => {
     setMediaLoading(true)
@@ -671,8 +717,8 @@ export default function DashboardPage() {
       tags: reconstructItems(item.tags).join('\n'),
       rating: item.rating,
       views: String(item.views),
-      prime: item.prime ?? false,
-      isSpotlight: item.isSpotlight ?? false,
+      pros: '',
+      cons: '',
     })
     setShowProductForm(true)
   }
@@ -717,7 +763,8 @@ export default function DashboardPage() {
       categorySlug,
       subcategorySlug,
       subcategoryLabel,
-      isSpotlight: form.isSpotlight,
+      pros: form.pros ? form.pros.split('\n').map(s => s.trim()).filter(Boolean) : [],
+      cons: form.cons ? form.cons.split('\n').map(s => s.trim()).filter(Boolean) : [],
     }
 
     try {
@@ -1034,6 +1081,7 @@ export default function DashboardPage() {
     { id: 'categories', label: 'Categories', icon: Tag },
     { id: 'media', label: 'Media Library', icon: ImageIcon },
     { id: 'activity', label: 'Activity & Analytics', icon: Activity },
+    { id: 'reviews', label: 'Reviews & Choice', icon: Star },
     { id: 'settings', label: 'Settings', icon: Settings },
   ]
 
@@ -2049,6 +2097,299 @@ export default function DashboardPage() {
             </div>
           )}
 
+          {/* ════════════════════ REVIEWS ════════════════════ */}
+          {view === 'reviews' && (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex gap-2">
+                  {(['chairs', 'desks'] as ReviewCategory[]).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setReviewTab(cat)}
+                      className={`rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                        reviewTab === cat ? 'bg-primary text-primary-foreground' : 'border border-border text-muted-foreground hover:border-primary/40'
+                      }`}
+                    >
+                      {cat === 'chairs' ? 'Gaming Chairs' : 'Gaming Desks'}
+                    </button>
+                  ))}
+                </div>
+                <Button
+                  size="sm"
+                  className="h-8 rounded-full text-xs"
+                  onClick={() => {
+                    setEditingReviewId(null)
+                    setReviewForm({ ...emptyReview, category: reviewTab })
+                    setReviewProsInput('')
+                    setReviewConsInput('')
+                    setShowReviewForm(true)
+                  }}
+                >
+                  <Plus className="size-3.5" /> Add {reviewTab === 'chairs' ? 'Chair' : 'Desk'}
+                </Button>
+              </div>
+
+              {/* Review items list */}
+              <Card className="border-border/70">
+                <CardContent className="p-0">
+                  {reviewItems.filter((r) => r.category === reviewTab).length === 0 ? (
+                    <div className="py-16 text-center">
+                      <Star className="mx-auto size-10 text-muted-foreground/30" />
+                      <p className="mt-4 text-sm text-muted-foreground">No {reviewTab} added yet.</p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-border/50">
+                      {reviewItems
+                        .filter((r) => r.category === reviewTab)
+                        .sort((a, b) => a.rank - b.rank)
+                        .map((item) => (
+                          <div key={item.id} className="flex items-center gap-4 px-5 py-4">
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground">
+                              {item.rank}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-bold uppercase tracking-widest text-accent">{item.badge}</p>
+                              <p className="text-sm font-semibold">{item.name}</p>
+                              <p className="text-xs text-muted-foreground truncate">{item.highlight}</p>
+                            </div>
+                            <div className="flex shrink-0 gap-1.5">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 rounded-full text-xs"
+                                onClick={() => {
+                                  setEditingReviewId(item.id)
+                                  setReviewForm({
+                                    category: item.category,
+                                    rank: item.rank,
+                                    badge: item.badge,
+                                    name: item.name,
+                                    highlight: item.highlight,
+                                    subTitle: item.subTitle,
+                                    amazon: item.amazon,
+                                    secretlab: item.secretlab,
+                                    andaseat: item.andaseat,
+                                    seatType: item.seatType || '',
+                                    recline: item.recline || '',
+                                    surface: item.surface || '',
+                                    material: item.material || '',
+                                    weightCapacity: item.weightCapacity,
+                                    warranty: item.warranty,
+                                    pros: item.pros,
+                                    cons: item.cons,
+                                  })
+                                  setReviewProsInput(item.pros.join('\n'))
+                                  setReviewConsInput(item.cons.join('\n'))
+                                  setShowReviewForm(true)
+                                }}
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                                onClick={() => {
+                                  if (!confirm('Delete this review item?')) return
+                                  setReviewItems(deleteReview(item.id))
+                                }}
+                              >
+                                <Trash2 className="size-3.5" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Review form modal */}
+              {showReviewForm && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-4 backdrop-blur-sm">
+                  <Card className="max-h-[92vh] w-full max-w-2xl overflow-auto shadow-2xl">
+                    <CardHeader className="sticky top-0 z-10 border-b bg-background flex-row items-center justify-between py-4">
+                      <CardTitle className="text-lg font-sans">
+                        {editingReviewId ? 'Edit Review Item' : `Add ${reviewTab === 'chairs' ? 'Chair' : 'Desk'}`}
+                      </CardTitle>
+                      <Button variant="ghost" size="icon" onClick={() => setShowReviewForm(false)}>
+                        <X className="size-4" />
+                      </Button>
+                    </CardHeader>
+                    <CardContent className="p-6 space-y-5">
+
+                      {/* Page Title */}
+                      <div className="rounded-xl border border-border/70 bg-muted/20 p-4 flex flex-col gap-1.5">
+                        <label className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+                          Page Title — {reviewTab === 'chairs' ? '/reviews/best-gaming-chairs' : '/reviews/best-gaming-desks'}
+                        </label>
+                        <p className="text-[11px] text-muted-foreground">The H1 headline visitors see at the top of the review page.</p>
+                        <div className="flex gap-2">
+                          <Input
+                            value={reviewTab === 'chairs' ? chairsPageTitle : desksPageTitle}
+                            onChange={(e) => reviewTab === 'chairs' ? setChairsPageTitle(e.target.value) : setDesksPageTitle(e.target.value)}
+                            placeholder={reviewTab === 'chairs' ? "Best gaming chair in 2026: I've tested loads..." : "Best gaming desk in 2026: I've tested loads..."}
+                            className="h-9 text-sm"
+                          />
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-9 rounded-full text-xs shrink-0"
+                            onClick={() => {
+                              savePageTitle(reviewTab, reviewTab === 'chairs' ? chairsPageTitle : desksPageTitle)
+                              setSaved(true)
+                              setTimeout(() => setSaved(false), 2500)
+                            }}
+                          >
+                            <Save className="size-3.5" /> Save Title
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Rank</label>
+                          <Input
+                            type="number" min="1"
+                            value={reviewForm.rank}
+                            onChange={(e) => setReviewForm((f) => ({ ...f, rank: Number(e.target.value) }))}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Badge</label>
+                          <Input
+                            value={reviewForm.badge}
+                            onChange={(e) => setReviewForm((f) => ({ ...f, badge: e.target.value }))}
+                            placeholder="BEST OVERALL"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5 sm:col-span-2">
+                          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Product Name *</label>
+                          <Input
+                            value={reviewForm.name}
+                            onChange={(e) => setReviewForm((f) => ({ ...f, name: e.target.value }))}
+                            placeholder="Secretlab Titan Evo 2022"
+                            required
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5 sm:col-span-2">
+                          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Highlight (short tagline)</label>
+                          <Input
+                            value={reviewForm.highlight}
+                            onChange={(e) => setReviewForm((f) => ({ ...f, highlight: e.target.value }))}
+                            placeholder="Magnetic cushion and covers"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5 sm:col-span-2">
+                          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sub-title (expanded section)</label>
+                          <Input
+                            value={reviewForm.subTitle}
+                            onChange={(e) => setReviewForm((f) => ({ ...f, subTitle: e.target.value }))}
+                            placeholder="The best overall gaming chair"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Affiliate links */}
+                      <div>
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Affiliate Links</p>
+                        <div className="space-y-2">
+                          <Input value={reviewForm.amazon} onChange={(e) => setReviewForm((f) => ({ ...f, amazon: e.target.value }))} placeholder="Amazon URL" />
+                          <Input value={reviewForm.secretlab} onChange={(e) => setReviewForm((f) => ({ ...f, secretlab: e.target.value }))} placeholder="Secretlab URL" />
+                          <Input value={reviewForm.andaseat} onChange={(e) => setReviewForm((f) => ({ ...f, andaseat: e.target.value }))} placeholder="Andaseat URL" />
+                        </div>
+                      </div>
+
+                      {/* Specs */}
+                      <div>
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Specifications</p>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          {reviewTab === 'chairs' ? (
+                            <>
+                              <div className="flex flex-col gap-1.5">
+                                <label className="text-xs text-muted-foreground">Seat Type</label>
+                                <Input value={reviewForm.seatType || ''} onChange={(e) => setReviewForm((f) => ({ ...f, seatType: e.target.value }))} placeholder="Racing-style" />
+                              </div>
+                              <div className="flex flex-col gap-1.5">
+                                <label className="text-xs text-muted-foreground">Recline</label>
+                                <Input value={reviewForm.recline || ''} onChange={(e) => setReviewForm((f) => ({ ...f, recline: e.target.value }))} placeholder="165 degrees" />
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="flex flex-col gap-1.5">
+                                <label className="text-xs text-muted-foreground">Surface</label>
+                                <Input value={reviewForm.surface || ''} onChange={(e) => setReviewForm((f) => ({ ...f, surface: e.target.value }))} placeholder="160 x 60 cm" />
+                              </div>
+                              <div className="flex flex-col gap-1.5">
+                                <label className="text-xs text-muted-foreground">Material</label>
+                                <Input value={reviewForm.material || ''} onChange={(e) => setReviewForm((f) => ({ ...f, material: e.target.value }))} placeholder="Cold-rolled steel" />
+                              </div>
+                            </>
+                          )}
+                          <div className="flex flex-col gap-1.5">
+                            <label className="text-xs text-muted-foreground">Weight Capacity</label>
+                            <Input value={reviewForm.weightCapacity} onChange={(e) => setReviewForm((f) => ({ ...f, weightCapacity: e.target.value }))} placeholder="136 kg (300 lbs)" />
+                          </div>
+                          <div className="flex flex-col gap-1.5">
+                            <label className="text-xs text-muted-foreground">Warranty</label>
+                            <Input value={reviewForm.warranty} onChange={(e) => setReviewForm((f) => ({ ...f, warranty: e.target.value }))} placeholder="3 years" />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Pros */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reasons to Buy (one per line)</label>
+                        <textarea
+                          value={reviewProsInput}
+                          onChange={(e) => {
+                            setReviewProsInput(e.target.value)
+                            setReviewForm((f) => ({ ...f, pros: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean) }))
+                          }}
+                          placeholder="Magnetic memory foam head pillow&#10;Adjustable lumbar support system"
+                          className="min-h-24 rounded-md border bg-background p-3 text-sm resize-y"
+                        />
+                      </div>
+
+                      {/* Cons */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reasons to Avoid (one per line)</label>
+                        <textarea
+                          value={reviewConsInput}
+                          onChange={(e) => {
+                            setReviewConsInput(e.target.value)
+                            setReviewForm((f) => ({ ...f, cons: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean) }))
+                          }}
+                          placeholder="Premium price point&#10;Leather version runs warm"
+                          className="min-h-20 rounded-md border bg-background p-3 text-sm resize-y"
+                        />
+                      </div>
+
+                      <Button
+                        className="w-full rounded-full text-xs uppercase tracking-wider h-10"
+                        onClick={() => {
+                          if (!reviewForm.name.trim()) return
+                          const id = editingReviewId || `review-${Date.now()}`
+                          const updated = upsertReview({ id, ...reviewForm })
+                          setReviewItems(updated)
+                          setShowReviewForm(false)
+                          setSaved(true)
+                          setTimeout(() => setSaved(false), 2500)
+                        }}
+                      >
+                        <Save className="size-3.5" />
+                        {editingReviewId ? 'Save Changes' : 'Add Item'}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* ════════════════════ SETTINGS ════════════════════ */}
           {view === 'settings' && (
             <div className="max-w-2xl space-y-6">
@@ -2193,10 +2534,6 @@ export default function DashboardPage() {
                         )
                       })()}
                     </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium">Rating (0–5) — display only, auto-computed from reviews</label>
-                      <Input value={form.rating} onChange={e => update('rating', e.target.value)} placeholder="4.9" />
-                    </div>
                   </div>
                 </div>
 
@@ -2215,20 +2552,6 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                {/* Flags */}
-                <div>
-                  <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Product Flags</h3>
-                  <div className="flex flex-col gap-4 rounded-xl border border-border/70 bg-muted/30 p-4">
-                    <Toggle checked={form.prime} onChange={v => update('prime', v)} label="Amazon Prime Eligible" />
-                    <Toggle checked={form.isSpotlight} onChange={v => update('isSpotlight', v)} label="Feature in Home Hero" />
-                  </div>
-                  {form.isSpotlight && (
-                    <p className="mt-2 text-[11px] text-amber-700 flex items-center gap-1.5">
-                      <AlertCircle className="size-3" /> Setting this will remove the Spotlight flag from the current featured product.
-                    </p>
-                  )}
-                </div>
-
                 {/* Image */}
                 <div>
                   <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Product Image</h3>
@@ -2240,12 +2563,34 @@ export default function DashboardPage() {
                 {/* Description */}
                 <div>
                   <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Editorial Description</h3>
-                  <div className="space-y-3">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium">Description ("About this item")</label>
-                      <p className="text-[11px] text-muted-foreground">Write a paragraph or paste Amazon bullets. Format: <code className="bg-muted px-1 rounded">• Feature: Detailed write-up</code></p>
-                      <textarea value={form.description} onChange={e => update('description', e.target.value)} placeholder="• Ergonomic Office Chair: We've got your back with this ergonomic kneeling office chair...&#10;• Better Posture: This posture chair has a smart design..." className="min-h-32 rounded-md border bg-background p-3 text-sm resize-y" />
-                    </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-medium">Description ("About this item")</label>
+                    <p className="text-[11px] text-muted-foreground">Write a paragraph or paste Amazon bullets. Format: <code className="bg-muted px-1 rounded">• Feature: Detailed write-up</code></p>
+                    <textarea value={form.description} onChange={e => update('description', e.target.value)} placeholder="• Ergonomic Office Chair: We've got your back...&#10;• Better Posture: This posture chair has a smart design..." className="min-h-32 rounded-md border bg-background p-3 text-sm resize-y" />
+                  </div>
+                </div>
+
+                {/* Reasons to Buy / Avoid */}
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Reasons to Buy</h3>
+                    <p className="text-[11px] text-muted-foreground">One per line — shown as ✓ pros</p>
+                    <textarea
+                      value={form.pros}
+                      onChange={e => update('pros', e.target.value)}
+                      placeholder="Magnetic memory foam head pillow&#10;Adjustable lumbar support&#10;4D armrests"
+                      className="min-h-28 rounded-md border bg-background p-3 text-sm resize-y"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Reasons to Avoid</h3>
+                    <p className="text-[11px] text-muted-foreground">One per line — shown as ✗ cons</p>
+                    <textarea
+                      value={form.cons}
+                      onChange={e => update('cons', e.target.value)}
+                      placeholder="Premium price point&#10;Leather version runs warm"
+                      className="min-h-28 rounded-md border bg-background p-3 text-sm resize-y"
+                    />
                   </div>
                 </div>
 
@@ -2268,36 +2613,6 @@ export default function DashboardPage() {
                       onChange={e => update('itemDetails', e.target.value)}
                       placeholder="Brand: DRAGONN&#10;Material: Mesh Metal&#10;Color: Black&#10;Product Dimensions: 26.2 In x 18.7 In&#10;Size: Standard"
                       className="w-full min-h-20 rounded-md border bg-background p-3 text-sm resize-none font-mono text-xs"
-                    />
-                  </div>
-
-                  {/* Section 2 */}
-                  <div className="rounded-xl border border-border/70 bg-muted/20 p-4 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">2</span>
-                      <label className="text-xs font-semibold text-foreground">Why You Should Buy It</label>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground pl-7">One bullet per line (or paste Amazon bullets directly). Format: <code className="bg-muted px-1 rounded">Feature: Detailed explanation</code></p>
-                    <textarea
-                      value={form.highlights}
-                      onChange={e => update('highlights', e.target.value)}
-                      placeholder="Multi-adjustable 3D armrests: Offers height, depth, and angle adjustments to align forearms...&#10;Integrated headrest &amp; dynamic lumbar support: Features a height- and angle-adjustable headrest...&#10;High-back breathable mesh backrest: Utilizes a full-length elastic mesh design..."
-                      className="w-full min-h-24 rounded-md border bg-background p-3 text-sm resize-none"
-                    />
-                  </div>
-
-                  {/* Section 3 */}
-                  <div className="rounded-xl border border-border/70 bg-muted/20 p-4 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">3</span>
-                      <label className="text-xs font-semibold text-foreground">Who Can Make Use of It</label>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground pl-7">One persona per line. Format: <code className="bg-muted px-1 rounded">Audience: Explanation</code></p>
-                    <textarea
-                      value={form.tags}
-                      onChange={e => update('tags', e.target.value)}
-                      placeholder="Software developers: Maintain proper neck, spinal, and forearm alignment across long coding marathons.&#10;Financial analysts: Stay comfortable during extended hours of financial modeling.&#10;Remote workers: Upgrade a home office with a complete ergonomic chair."
-                      className="w-full min-h-20 rounded-md border bg-background p-3 text-sm resize-none"
                     />
                   </div>
 

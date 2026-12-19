@@ -245,18 +245,20 @@ export function apiFetchMedia(): Promise<ApiMediaItem[]> {
 }
 
 export async function uploadImageFile(file: File): Promise<string> {
-  const data = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as string)
-    reader.onerror = () => reject(new Error('Could not read the selected image.'))
-    reader.readAsDataURL(file)
-  })
-  const result = await apiFetch<{ url: string }>('/categories/media/upload', {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('upload_preset', 'commonlys_unsigned') // TODO: set your Cloudinary unsigned preset name
+
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'YOUR_CLOUD_NAME' // TODO: set in .env
+
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
     method: 'POST',
-    headers: authHeaders(),
-    body: JSON.stringify({ fileName: file.name, contentType: file.type, data }),
+    body: formData,
   })
-  return result.url
+
+  if (!res.ok) throw new Error('Cloudinary upload failed.')
+  const data = await res.json()
+  return data.secure_url as string
 }
 
 export function apiRemoveMedia(type: string, slug: string): Promise<any> {

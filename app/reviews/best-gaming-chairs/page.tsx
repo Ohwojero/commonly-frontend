@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react'
 import { SiteChrome } from '@/components/site-header'
 import { getReviewsByCategory, getPageTitle, type ReviewItem } from '@/lib/reviews-store'
+import { amazonUrl, affiliateLinkProps } from '@/lib/affiliate'
 
 const FALLBACK_CHAIRS: ReviewItem[] = [
   {
     id: 'chair-1', category: 'chairs', rank: 1, badge: 'BEST OVERALL',
     name: 'Secretlab Titan Evo 2022', highlight: 'Magnetic cushion and covers',
     subTitle: 'The best overall gaming chair',
-    amazon: 'https://www.amazon.com/s?k=Secretlab+Titan+Evo',
+    asin: 'B09BFXC9B1',
     secretlab: 'https://secretlab.co/collections/titan-series', andaseat: 'https://www.andaseat.com',
     seatType: 'Racing-style', recline: '165 degrees', weightCapacity: '136 kg (300 lbs)', warranty: '3 years',
     pros: ['Magnetic memory foam head pillow', 'Adjustable lumbar support system', 'Premium SoftWeave fabric option', 'Highly adjustable 4D armrests'],
@@ -19,7 +20,7 @@ const FALLBACK_CHAIRS: ReviewItem[] = [
     id: 'chair-2', category: 'chairs', rank: 2, badge: 'BEST BUDGET',
     name: 'AndaSeat Kaiser 3', highlight: 'Great lumbar support at low price',
     subTitle: 'The best budget gaming chair',
-    amazon: 'https://www.amazon.com/s?k=AndaSeat+Kaiser+3',
+    asin: 'B09BFXC9B2',
     secretlab: 'https://secretlab.co', andaseat: 'https://www.andaseat.com/collections/kaiser-3',
     seatType: 'Task chair', recline: '125 degrees', weightCapacity: '136 kg (300 lbs)', warranty: '1 year',
     pros: ['Easy to build', 'Firm but comfortable', 'Synchronous tilt great for long sessions', 'Highly adjustable armrests'],
@@ -29,7 +30,7 @@ const FALLBACK_CHAIRS: ReviewItem[] = [
     id: 'chair-3', category: 'chairs', rank: 3, badge: 'BEST HIGH-END',
     name: 'Secretlab Titan Evo XL', highlight: 'Premium SoftWeave fabric & cold-cure foam',
     subTitle: 'The best high-end gaming chair',
-    amazon: 'https://www.amazon.com/s?k=Secretlab+Titan+Evo+XL',
+    asin: 'B09BFXC9B3',
     secretlab: 'https://secretlab.co/collections/titan-series', andaseat: 'https://www.andaseat.com',
     seatType: 'Racing-style XL', recline: '165 degrees', weightCapacity: '180 kg (396 lbs)', warranty: '5 years',
     pros: ['Cold-cure foam for lasting comfort', 'Extra wide seat for larger builds', 'Full-length backrest', 'Premium build quality'],
@@ -39,7 +40,7 @@ const FALLBACK_CHAIRS: ReviewItem[] = [
     id: 'chair-4', category: 'chairs', rank: 4, badge: 'BEST FOR LARGER PEOPLE',
     name: 'AndaSeat Jungle 2', highlight: 'Supports up to 440 lbs',
     subTitle: 'The best gaming chair for larger people',
-    amazon: 'https://www.amazon.com/s?k=AndaSeat+Jungle+2',
+    asin: 'B09BFXC9B4',
     secretlab: 'https://secretlab.co', andaseat: 'https://www.andaseat.com/collections/jungle-series',
     seatType: 'XL Task chair', recline: '145 degrees', weightCapacity: '200 kg (440 lbs)', warranty: '2 years',
     pros: ['Massive weight capacity', 'Wide seat pan', 'Dense foam padding', 'Sturdy steel frame'],
@@ -49,7 +50,7 @@ const FALLBACK_CHAIRS: ReviewItem[] = [
     id: 'chair-5', category: 'chairs', rank: 5, badge: 'BEST OFFICE',
     name: 'Secretlab Skins Chair', highlight: 'Clean look for office environments',
     subTitle: 'The best gaming chair for the office',
-    amazon: 'https://www.amazon.com/s?k=Secretlab+chair',
+    asin: 'B09BFXC9B5',
     secretlab: 'https://secretlab.co', andaseat: 'https://www.andaseat.com',
     seatType: 'Task chair', recline: '130 degrees', weightCapacity: '136 kg (300 lbs)', warranty: '3 years',
     pros: ['Subtle professional aesthetic', 'Comfortable for all-day use', 'Easy to clean surface', 'Compact footprint'],
@@ -80,8 +81,8 @@ function ReviewCard({ item, id }: { item: ReviewItem; id: string }) {
           </button>
         </div>
         <div className="flex flex-col gap-2 w-full md:w-52 shrink-0">
-          {item.amazon && (
-            <a href={item.amazon} target="_blank" rel="noopener noreferrer"
+          {item.asin && (
+            <a href={amazonUrl(item.asin)} {...affiliateLinkProps}
               className="block w-full text-center bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold uppercase tracking-widest py-3 px-4 transition-colors">
               View at Amazon
             </a>
@@ -117,7 +118,7 @@ function ReviewCard({ item, id }: { item: ReviewItem; id: string }) {
             <div className="flex flex-col md:flex-row gap-4 py-5">
               <p className="text-xs font-black uppercase tracking-widest text-gray-900 w-40 shrink-0">Today&apos;s Best Deals</p>
               <div className="flex flex-col gap-1">
-                {item.amazon && <a href={item.amazon} target="_blank" rel="noopener noreferrer" className="text-sm text-accent underline hover:opacity-80">Check Amazon</a>}
+                {item.asin && <a href={amazonUrl(item.asin)} {...affiliateLinkProps} className="text-sm text-accent underline hover:opacity-80">Check Amazon</a>}
                 {item.secretlab && <a href={item.secretlab} target="_blank" rel="noopener noreferrer" className="text-sm text-accent underline hover:opacity-80">View at Secretlab</a>}
                 {item.andaseat && <a href={item.andaseat} target="_blank" rel="noopener noreferrer" className="text-sm text-accent underline hover:opacity-80">View at Andaseat</a>}
               </div>

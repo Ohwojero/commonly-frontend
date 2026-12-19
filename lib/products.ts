@@ -19,11 +19,14 @@ export type Product = {
   description: string
   tags: string[]
   affiliateUrl?: string
+  guideHeadline?: string
   prime?: boolean
   isSpotlight?: boolean
   highlights?: string[]
   itemDetails?: string[]
   specs?: string[]
+  pros?: string[]
+  cons?: string[]
   asin?: string
 }
 

@@ -12,7 +12,67 @@ export const BRAND_AFFILIATE_URLS = {
 // Pass an ASIN and get a properly tagged Amazon US product URL back.
 // Never hard-code the tag anywhere else — always use this function.
 export function amazonUrl(asin: string): string {
-  return `https://www.amazon.com/dp/${asin}?tag=${AMAZON_TAG}`
+  return `https://www.amazon.com/dp/${asin.trim().toUpperCase()}?tag=${AMAZON_TAG}`
+}
+
+const ASIN_RE = /^[A-Z0-9]{10}$/i
+
+const AMAZON_SHORT_HOSTS = new Set([
+  'amzn.to',
+  'a.co',
+  'amzn.eu',
+  'amzn.asia',
+  'link.amazon',
+])
+
+const AMAZON_HOST_RE = /^(?:(?:www|smile)\.)?amazon\.(?:com|co\.uk|ca|de|fr|it|es|co\.jp|com\.au|in|com\.mx|com\.br|nl|se|pl|sg|ae|sa|com\.be|eg|com\.tr)$/i
+
+export function isAmazonHostname(hostname: string): boolean {
+  const lower = hostname.toLowerCase()
+  return AMAZON_SHORT_HOSTS.has(lower) || AMAZON_HOST_RE.test(lower)
+}
+
+/**
+ * Normalizes an affiliateUrl or ASIN to a direct, safe Amazon product URL.
+ * Supports:
+ * - Bare 10-character ASINs (e.g. "B09BFXC9B1")
+ * - Full Amazon product URLs across regional Amazon domains (e.g. amazon.com/dp/...)
+ * - Official Amazon short links (amzn.to, a.co, amzn.eu, amzn.asia, link.amazon)
+ * - URLs entered with or without https://
+ * Only falls back to an Amazon search URL when no valid product link or ASIN is set.
+ */
+export function resolveAffiliateUrl(rawValue?: string, fallbackQuery?: string): string {
+  const trimmed = (rawValue || '').trim()
+
+  if (trimmed) {
+    if (ASIN_RE.test(trimmed)) {
+      return amazonUrl(trimmed)
+    }
+
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+    try {
+      const url = new URL(withProtocol)
+      if (
+        (url.protocol === 'https:' || url.protocol === 'http:') &&
+        !url.username &&
+        !url.password &&
+        isAmazonHostname(url.hostname)
+      ) {
+        url.protocol = 'https:'
+        // Preserve short links and existing tags verbatim so redirects stay intact.
+        if (
+          !AMAZON_SHORT_HOSTS.has(url.hostname.toLowerCase()) &&
+          !url.searchParams.has('tag') &&
+          /^(?:(?:www|smile)\.)?amazon\.com$/i.test(url.hostname)
+        ) {
+          url.searchParams.set('tag', AMAZON_TAG)
+        }
+        return url.toString()
+      }
+    } catch {}
+  }
+
+  return `https://www.amazon.com/s?k=${encodeURIComponent((fallbackQuery || 'best tech').trim())}`
 }
 
 // ── Brand link builder ─────────────────────────────────────────────────────

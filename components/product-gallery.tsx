@@ -12,6 +12,7 @@ import {
   Star,
   Pencil,
   Trash2,
+  X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { toggleSave, incrementProductView, fetchReviews, submitReview, updateReview, deleteReview } from '@/lib/api'
@@ -20,12 +21,26 @@ import { useAuth } from '@/lib/auth-store'
 import { RelatedProducts } from '@/components/related-products'
 import { RegisterGate } from '@/components/register-gate'
 import type { Product } from '@/lib/products'
-import { reconstructItems, parseBullet, parseItemDetails, parseDescription } from '@/lib/bullet-helpers'
+import { reconstructItems, parseBullet, parseItemDetails, parseDescription, parseListInput } from '@/lib/bullet-helpers'
+import { resolveAffiliateUrl } from '@/lib/affiliate'
 
 const FALLBACK_IMG = '/luxury-placeholder.svg'
 
+const asStringArray = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
+
+// Backend stores pros/cons/highlights/tags/itemDetails as arrays, but older records
+// and the static catalog sometimes store them as one joined string. Handle both.
+const normalizeList = (value: unknown, fallback: string[] = []): string[] => {
+  if (Array.isArray(value)) return value.filter((v): v is string => typeof v === 'string')
+  if (typeof value === 'string') return parseListInput(value)
+  return fallback
+}
+
 const galleryImages = (product: Product): string[] => {
-  return Array.from(new Set([product.image, ...(product.images ?? [])].filter(Boolean))).slice(0, 4)
+  const raw = [product.image, ...(product.images ?? [])]
+  const urls = raw.map((v) => (typeof v === 'string' ? v.trim() : '')).filter(Boolean)
+  return Array.from(new Set(urls)).slice(0, 4)
 }
 
 export function ProductGallery({
@@ -36,9 +51,10 @@ export function ProductGallery({
   relatedProducts?: Product[]
 }) {
   const { user } = useAuth()
-  const effectiveAffiliateUrl =
-    product.affiliateUrl ||
-    `https://www.amazon.com/s?k=${encodeURIComponent(`${product.brand || ''} ${product.name || ''}`.trim())}`
+  const effectiveAffiliateUrl = resolveAffiliateUrl(
+    product.affiliateUrl,
+    `${product.brand || ''} ${product.name || ''}`.trim()
+  )
   const images = galleryImages(product)
   const [activeImage, setActiveImage] = useState(0)
   const [reviewsData, setReviewsData] = useState<ApiReviewsResponse | null>(null)
@@ -179,8 +195,8 @@ export function ProductGallery({
     }
   }
 
-  const toRows = (items: string[] | undefined, fallback: string[] = []) =>
-    parseItemDetails(items?.length ? items : fallback)
+  const toRows = (items: string[], fallback: string[] = []) =>
+    parseItemDetails(items.length ? items : fallback)
 
 
   return (
@@ -193,7 +209,7 @@ export function ProductGallery({
           </Link>
           <ChevronRight className="size-3 opacity-50" />
           <Link
-            href={`/#${product.category.toLowerCase().replace(/\s+/g, '-')}`}
+            href={product.categorySlug ? `/category/${product.categorySlug}` : `/#${product.category.toLowerCase().replace(/\s+/g, '-')}`}
             className="capitalize transition-colors hover:text-foreground"
           >
             {product.category}
@@ -355,10 +371,10 @@ export function ProductGallery({
                         <div className="mt-3">
                           <RegisterGate
                             productSlug={item.slug}
-                            affiliateUrl={
-                              item.affiliateUrl ||
-                              `https://www.amazon.com/s?k=${encodeURIComponent(`${item.brand || ''} ${item.name || ''}`.trim())}`
-                            }
+                            affiliateUrl={resolveAffiliateUrl(
+                              item.affiliateUrl,
+                              `${item.brand || ''} ${item.name || ''}`.trim()
+                            )}
                             buttonLabel="View At Amazon"
                             buttonClassName="flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground shadow-2xs transition-all hover:bg-primary/90 active:scale-[0.99]"
                           />
@@ -502,9 +518,9 @@ export function ProductGallery({
                   </p>
                 )
               })()}
-              {product.highlights && product.highlights.length > 0 && (
+              {normalizeList(product.highlights).length > 0 && (
                 <div className="mt-3.5 flex flex-wrap gap-1.5 pt-3 border-t border-border/50">
-                  {reconstructItems(product.highlights).slice(0, 4).map((item, idx) => {
+                  {reconstructItems(normalizeList(product.highlights)).slice(0, 4).map((item, idx) => {
                     const { label, value } = parseBullet(item)
                     const textToShow = label || (value.length > 35 ? value.slice(0, 32) + '…' : value)
                     return (
@@ -521,18 +537,70 @@ export function ProductGallery({
               )}
             </div>
 
+            {/* ── Reasons to Buy & Reasons to Avoid ── */}
+            {(() => {
+              const pros = normalizeList(product.pros)
+              const cons = normalizeList(product.cons)
+              if (!pros.length && !cons.length) return null
+              const hasBoth = pros.length > 0 && cons.length > 0
+              return (
+                <div className={`mt-5 grid gap-3.5 ${hasBoth ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
+                  {pros.length > 0 && (
+                    <div className="rounded-2xl border border-emerald-500/25 bg-emerald-50/40 p-4 sm:p-5">
+                      <div className="mb-3 flex items-center gap-2">
+                        <span className="flex size-6 items-center justify-center rounded-full bg-emerald-600 text-white">
+                          <Check className="size-3.5 stroke-[2.5]" />
+                        </span>
+                        <h2 className="text-xs font-bold uppercase tracking-widest text-emerald-800">
+                          Reasons to buy
+                        </h2>
+                      </div>
+                      <ul className="space-y-2">
+                        {pros.map((pro, i) => (
+                          <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed text-foreground/85">
+                            <Check className="mt-1 size-3.5 shrink-0 text-emerald-600 stroke-[2.5]" />
+                            <span className="min-w-0 break-words">{pro}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {cons.length > 0 && (
+                    <div className="rounded-2xl border border-rose-500/25 bg-rose-50/40 p-4 sm:p-5">
+                      <div className="mb-3 flex items-center gap-2">
+                        <span className="flex size-6 items-center justify-center rounded-full bg-rose-600 text-white">
+                          <X className="size-3.5 stroke-[2.5]" />
+                        </span>
+                        <h2 className="text-xs font-bold uppercase tracking-widest text-rose-800">
+                          Reasons to avoid
+                        </h2>
+                      </div>
+                      <ul className="space-y-2">
+                        {cons.map((con, i) => (
+                          <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed text-foreground/85">
+                            <X className="mt-1 size-3.5 shrink-0 text-rose-600 stroke-[2.5]" />
+                            <span className="min-w-0 break-words">{con}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )
+            })()}
+
             {/* ── Product Description Sections ── */}
             <div id="product-specs-section" className="mt-6 space-y-4">
 
               {/* 1. Item Details */}
-              {product.itemDetails && product.itemDetails.length > 0 && (
-                <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+              {product.itemDetails && normalizeList(product.itemDetails).length > 0 && (
+                <div className="overflow-hidden border border-border/60 bg-card shadow-xs">
                   <div className="flex items-center gap-2.5 border-b border-border/50 bg-muted/30 px-4 py-3 sm:px-5">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">1</span>
+                    <span className="flex size-5 items-center justify-center bg-primary text-[10px] font-bold text-primary-foreground">1</span>
                     <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-foreground">Item Details</h3>
                   </div>
                   <div className="divide-y divide-border/40 px-4 sm:px-5">
-                    {toRows(product.itemDetails, []).map((row, i) => (
+                    {toRows(normalizeList(product.itemDetails), []).map((row, i) => (
                       <div
                         key={i}
                         className={
@@ -556,14 +624,14 @@ export function ProductGallery({
               )}
 
               {/* 2. Why You Should Buy It */}
-              {product.highlights && product.highlights.length > 0 && (
-                <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+              {normalizeList(product.highlights).length > 0 && (
+                <div className="overflow-hidden border border-border/60 bg-card shadow-xs">
                   <div className="flex items-center gap-2.5 border-b border-border/50 bg-muted/30 px-4 py-3 sm:px-5">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">2</span>
+                    <span className="flex size-5 items-center justify-center bg-primary text-[10px] font-bold text-primary-foreground">2</span>
                     <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-foreground">Why You Should Buy It</h3>
                   </div>
                   <ul className="divide-y divide-border/40 px-4 sm:px-5">
-                    {reconstructItems(product.highlights).map((item, i) => {
+                    {reconstructItems(normalizeList(product.highlights)).map((item, i) => {
                       const { label, value } = parseBullet(item)
                       return (
                         <li key={i} className="flex min-w-0 items-start gap-3 py-3 text-xs leading-relaxed sm:text-sm">
@@ -588,15 +656,15 @@ export function ProductGallery({
               )}
 
               {/* 3. Who Can Make Use of It */}
-              {product.tags && product.tags.length > 0 && (
-                <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+              {normalizeList(product.tags).length > 0 && (
+                <div className="overflow-hidden border border-border/60 bg-card shadow-xs">
                   <div className="flex items-center gap-2.5 border-b border-border/50 bg-muted/30 px-4 py-3 sm:px-5">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">3</span>
+                    <span className="flex size-5 items-center justify-center bg-primary text-[10px] font-bold text-primary-foreground">3</span>
                     <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-foreground">Who Can Make Use of It</h3>
                   </div>
                   <div className="px-4 py-4 sm:px-5">
                     <ul className="space-y-3">
-                      {reconstructItems(product.tags).map((tag, index) => {
+                      {reconstructItems(normalizeList(product.tags)).map((tag, index) => {
                         const { label, value } = parseBullet(tag)
                         return (
                           <li key={`${index}-${tag}`} className="flex items-start gap-3 text-xs leading-relaxed sm:text-sm">

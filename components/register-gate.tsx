@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth-store'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { CountrySelect } from '@/components/ui/country-select'
+import { resolveAffiliateUrl } from '@/lib/affiliate'
 
 export interface RegisterGateProps {
   productSlug?: string
@@ -20,22 +21,8 @@ export interface RegisterGateProps {
   initialMode?: 'register' | 'login'
 }
 
-function getAmazonDestination(affiliateUrl?: string): string | null {
-  if (!affiliateUrl) return null
-
-  try {
-    const url = new URL(affiliateUrl)
-    if (
-      url.protocol === 'https:' &&
-      ['amazon.com', 'www.amazon.com'].includes(url.hostname.toLowerCase()) &&
-      !url.username &&
-      !url.password
-    ) {
-      return url.toString()
-    }
-  } catch {}
-
-  return null
+function getAmazonDestination(affiliateUrl?: string, fallbackQuery?: string): string {
+  return resolveAffiliateUrl(affiliateUrl, fallbackQuery)
 }
 
 export function RegisterGate({
@@ -86,10 +73,7 @@ export function RegisterGate({
     setForm({ name: '', email: '', password: '', location: '' })
   }
 
-  const amazonDestination = getAmazonDestination(affiliateUrl)
-  const outboundUrl =
-    amazonDestination ||
-    `https://www.amazon.com/s?k=${encodeURIComponent(productSlug?.trim() || buttonLabel)}`
+  const outboundUrl = getAmazonDestination(affiliateUrl, productSlug?.trim() || buttonLabel)
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()

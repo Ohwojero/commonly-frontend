@@ -113,6 +113,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         subcategory: raw.subcategory?.label,
         subcategorySlug: raw.subcategory?.slug,
         prime: !!raw.affiliateUrl,
+        highlights: raw.highlights,
+        itemDetails: raw.itemDetails,
+        tags: raw.tags,
+        pros: raw.pros,
+        cons: raw.cons,
       }
     }
   } catch {
@@ -126,7 +131,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       products.find((p) => p.slug.toLowerCase() === decodedSlug.toLowerCase())
 
     if (staticItem) {
-      product = staticItem
+      product = {
+        ...staticItem,
+        highlights: staticItem.highlights,
+        itemDetails: staticItem.itemDetails,
+        tags: staticItem.tags,
+        pros: (staticItem as any).pros,
+        cons: (staticItem as any).cons,
+      }
     }
   }
 

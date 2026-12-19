@@ -8,7 +8,7 @@ export type ReviewItem = {
   name: string
   highlight: string
   subTitle: string
-  amazon: string
+  asin: string
   secretlab: string
   andaseat: string
   // chairs specs
@@ -79,9 +79,11 @@ export function reorderReviews(category: ReviewCategory, orderedIds: string[]): 
 }
 
 // ── Page titles ────────────────────────────────────────────────────────────────
+const CURRENT_YEAR = new Date().getFullYear()
+
 const DEFAULT_TITLES: Record<ReviewCategory, string> = {
-  chairs: "Best gaming chair in 2026: I've tested loads of gaming chairs and these are my top picks",
-  desks: "Best gaming desk in 2026: I've tested loads of gaming desks and these are my top picks",
+  chairs: `Best gaming chair in ${CURRENT_YEAR}: I've tested loads of gaming chairs and these are my top picks`,
+  desks: `Best gaming desk in ${CURRENT_YEAR}: I've tested loads of gaming desks and these are my top picks`,
 }
 
 function loadTitles(): Record<ReviewCategory, string> {

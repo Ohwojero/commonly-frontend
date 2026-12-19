@@ -49,6 +49,13 @@ export function getSubcategoryImage(subcategorySlug: string, categoryImage: stri
   return subcategoryImages[subcategorySlug] || categoryImage || 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=1400&q=85'
 }
 
+export function formatGuideHeadline(headline: string, year = new Date().getFullYear()): string {
+  return headline
+    .trim()
+    .replace(/\{year\}/gi, String(year))
+    .replace(/\bin\s+20\d{2}\b/gi, `in ${year}`)
+}
+
 // ── Convert API category to frontend Category type ────────────────────────
 
 export function apiCategoryToCategory(cat: ApiCategory): Category {

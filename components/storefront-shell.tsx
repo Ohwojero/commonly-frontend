@@ -18,6 +18,7 @@ import { SiteHeader, SiteFooter } from '@/components/site-header'
 import { ProductCard } from '@/components/product-card'
 import { RegisterGate } from '@/components/register-gate'
 import { siteNav, CATEGORY_SLUG_MAP } from '@/lib/site-config'
+import { resolveAffiliateUrl } from '@/lib/affiliate'
 import { products as fallbackProducts } from '@/lib/products'
 import type { Product } from '@/lib/products'
 
@@ -213,7 +214,6 @@ export function StorefrontShell({
                 <ProductCard
                   key={product.slug}
                   product={product as any}
-                  onPreview={setPreview as any}
                 />
               ))
             )}
@@ -306,12 +306,10 @@ export function StorefrontShell({
                 <div className="mt-8 flex flex-col gap-2.5 pt-2">
                   <RegisterGate
                     productSlug={preview.slug}
-                    affiliateUrl={
-                      preview.affiliateUrl ||
-                      `https://www.amazon.com/s?k=${encodeURIComponent(
-                        `${preview.brand || ''} ${preview.name || ''}`.trim()
-                      )}`
-                    }
+                    affiliateUrl={resolveAffiliateUrl(
+                      preview.affiliateUrl,
+                      `${preview.brand || ''} ${preview.name || ''}`.trim()
+                    )}
                     buttonLabel="View At Amazon"
                     buttonClassName="flex h-12 sm:h-11 w-full items-center justify-center gap-2.5 rounded-full bg-primary px-5 text-sm sm:text-xs font-bold sm:font-semibold uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 shadow-md active:scale-[0.99]"
                   />

@@ -18,10 +18,13 @@ export type ApiProduct = {
   description: string
   tags: string[]
   affiliateUrl?: string
+  guideHeadline?: string
   isSpotlight?: boolean
   highlights?: string[]
   itemDetails?: string[]
   specs?: string[]
+  pros?: string[]
+  cons?: string[]
   subcategory?: {
     id: string
     slug: string
@@ -146,7 +149,7 @@ export function fetchProducts(query?: ProductQuery): Promise<ApiProduct[]> {
 }
 
 export function fetchProduct(slug: string): Promise<ApiProduct> {
-  return apiFetch<ApiProduct>(`/products/${slug}`)
+  return apiFetch<ApiProduct>(`/products/${encodeURIComponent(slug)}`)
 }
 
 export function incrementProductView(slug: string): Promise<{ ok: boolean }> {

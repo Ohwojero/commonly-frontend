@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { SiteChrome } from '@/components/site-header'
 import { CategoryProductGrid } from '@/components/category-product-grid'
 import { fetchCategory, fetchProducts, formatPrice } from '@/lib/api'
-import { apiCategoryToCategory } from '@/lib/categories'
+import { apiCategoryToCategory, formatGuideHeadline } from '@/lib/categories'
 import { resolveCatalogSlugs, getNavGroupBySlug, getStorefrontRouteSlug } from '@/lib/storefront-navigation'
 import { products as fallbackProducts, isNotDummyProduct } from '@/lib/products'
 
@@ -182,13 +182,27 @@ export default async function SubcategoryPage({
     }) as any
   }
 
+  const currentYear = new Date().getFullYear()
+  const updatedDate = new Date().toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+  const customHeadline = subcategoryProducts.find((p: any) => typeof p.guideHeadline === 'string' && p.guideHeadline.trim())?.guideHeadline
+  const guideTitle = customHeadline
+    ? formatGuideHeadline(customHeadline, currentYear)
+    : `Best ${item} in ${currentYear}: the top picks worth buying`
+  const guideSubtitle = `These ${item.toLowerCase()} have earned our recommendation after careful comparison of build quality, comfort, features, and value.`
+
   return (
     <SiteChrome>
       <main className="min-h-screen bg-background pt-28">
         <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8 lg:py-10">
           <CategoryProductGrid
             products={subcategoryProducts.length ? subcategoryProducts as any : [] as any}
-            title={`Shop ${item}`}
+            title={guideTitle}
+            subtitle={guideSubtitle}
+            updatedLabel={`last updated ${updatedDate}`}
           />
 
           {!subcategoryProducts.length && (

@@ -84,7 +84,7 @@ const FALLBACK_IMG = '/luxury-placeholder.svg'
 
 const emptyProduct: ProductForm = {
   name: '', brand: '', category: 'personal-edit', subcategory: '',
-  image: '', images: [], affiliateUrl: '', description: '',
+  image: '', images: [], affiliateUrl: '', guideHeadline: '', description: '',
   highlights: '', itemDetails: '', specs: '', tags: '',
   rating: '5.0', views: '0',
   pros: '', cons: '',
@@ -92,7 +92,7 @@ const emptyProduct: ProductForm = {
 
 type ProductForm = {
   name: string; brand: string; category: string; subcategory: string
-  image: string; images: string[]; affiliateUrl: string; description: string
+  image: string; images: string[]; affiliateUrl: string; guideHeadline: string; description: string
   highlights: string; itemDetails: string; specs: string
   tags: string; rating: string; views: string
   pros: string; cons: string
@@ -107,7 +107,7 @@ const emptyReview: Omit<ReviewItem, 'id'> = {
   name: '',
   highlight: '',
   subTitle: '',
-  amazon: '',
+  asin: '',
   secretlab: '',
   andaseat: '',
   seatType: '',
@@ -550,7 +550,7 @@ export default function DashboardPage() {
           slug: p.slug,
           name: p.name,
           brand: p.brand,
-          category: p.subcategory?.category?.label || p.subcategory?.label || 'Smart Automotive Tech',
+          category: p.subcategory?.category?.label || p.subcategory?.label || 'Uncategorized',
           subcategory: p.subcategory?.label,
           subcategorySlug: p.subcategory?.slug,
           categorySlug: p.subcategory?.category?.slug,
@@ -563,9 +563,12 @@ export default function DashboardPage() {
           description: p.description,
           tags: p.tags || [],
           affiliateUrl: p.affiliateUrl,
+          guideHeadline: p.guideHeadline || '',
           highlights: p.highlights || [],
           itemDetails: p.itemDetails || [],
           specs: p.specs || [],
+          pros: p.pros || [],
+          cons: p.cons || [],
           prime: !!p.affiliateUrl,
           isSpotlight: !!p.isSpotlight,
         }))
@@ -710,6 +713,7 @@ export default function DashboardPage() {
       subcategory: item.subcategorySlug || '', image: item.image,
       images: item.images || [],
       affiliateUrl: item.affiliateUrl || '',
+      guideHeadline: item.guideHeadline || '',
       description: item.description,
       highlights: reconstructItems(item.highlights).join('\n'),
       itemDetails: parseItemDetails(item.itemDetails).map(r => r.hasLabel ? `${r.label}: ${r.value}` : r.value).join('\n'),
@@ -717,8 +721,8 @@ export default function DashboardPage() {
       tags: reconstructItems(item.tags).join('\n'),
       rating: item.rating,
       views: String(item.views),
-      pros: '',
-      cons: '',
+      pros: (item.pros || []).join('\n'),
+      cons: (item.cons || []).join('\n'),
     })
     setShowProductForm(true)
   }
@@ -733,8 +737,8 @@ export default function DashboardPage() {
     const categorySlug =
       groups.find(group => group.slug === form.category)?.slug ||
       selectedNavGroup?.catalogSlugs.find(slug => groups.some(group => group.slug === slug)) ||
-      groups[0]?.slug ||
       form.category ||
+      groups[0]?.slug ||
       'personal-edit'
 
     const subcategorySlug = form.subcategory || undefined
@@ -756,15 +760,21 @@ export default function DashboardPage() {
       images: form.images,
       description: form.description.trim(),
       affiliateUrl: form.affiliateUrl ? form.affiliateUrl.trim() : undefined,
+      guideHeadline: form.guideHeadline.trim(),
       highlights: parseListInput(form.highlights),
       itemDetails: parseListInput(form.itemDetails),
       specs: parseListInput(form.specs),
       tags: parseListInput(form.tags),
       categorySlug,
+      categoryLabel: selectedNavGroup?.label,
       subcategorySlug,
       subcategoryLabel,
-      pros: form.pros ? form.pros.split('\n').map(s => s.trim()).filter(Boolean) : [],
-      cons: form.cons ? form.cons.split('\n').map(s => s.trim()).filter(Boolean) : [],
+      pros: form.pros
+        ? form.pros.split(/\r?\n/).map(s => s.replace(/^[✓✔•\-\*\s]+/, '').trim()).filter(Boolean)
+        : [],
+      cons: form.cons
+        ? form.cons.split(/\r?\n/).map(s => s.replace(/^[✗✘×•\-\*\s]+/, '').trim()).filter(Boolean)
+        : [],
     }
 
     try {
@@ -2167,7 +2177,7 @@ export default function DashboardPage() {
                                     name: item.name,
                                     highlight: item.highlight,
                                     subTitle: item.subTitle,
-                                    amazon: item.amazon,
+                                    asin: item.asin,
                                     secretlab: item.secretlab,
                                     andaseat: item.andaseat,
                                     seatType: item.seatType || '',
@@ -2229,7 +2239,7 @@ export default function DashboardPage() {
                           <Input
                             value={reviewTab === 'chairs' ? chairsPageTitle : desksPageTitle}
                             onChange={(e) => reviewTab === 'chairs' ? setChairsPageTitle(e.target.value) : setDesksPageTitle(e.target.value)}
-                            placeholder={reviewTab === 'chairs' ? "Best gaming chair in 2026: I've tested loads..." : "Best gaming desk in 2026: I've tested loads..."}
+                            placeholder={reviewTab === 'chairs' ? `Best gaming chair in ${new Date().getFullYear()}: I've tested loads...` : `Best gaming desk in ${new Date().getFullYear()}: I've tested loads...`}
                             className="h-9 text-sm"
                           />
                           <Button
@@ -2296,7 +2306,7 @@ export default function DashboardPage() {
                       <div>
                         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Affiliate Links</p>
                         <div className="space-y-2">
-                          <Input value={reviewForm.amazon} onChange={(e) => setReviewForm((f) => ({ ...f, amazon: e.target.value }))} placeholder="Amazon URL" />
+                          <Input value={reviewForm.asin} onChange={(e) => setReviewForm((f) => ({ ...f, asin: e.target.value }))} placeholder="Amazon ASIN (e.g. B08N5WRWNW)" />
                           <Input value={reviewForm.secretlab} onChange={(e) => setReviewForm((f) => ({ ...f, secretlab: e.target.value }))} placeholder="Secretlab URL" />
                           <Input value={reviewForm.andaseat} onChange={(e) => setReviewForm((f) => ({ ...f, andaseat: e.target.value }))} placeholder="Andaseat URL" />
                         </div>
@@ -2534,6 +2544,17 @@ export default function DashboardPage() {
                         )
                       })()}
                     </div>
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label className="text-xs font-medium">Buying Guide Headline (H1)</label>
+                      <Input
+                        value={form.guideHeadline}
+                        onChange={e => update('guideHeadline', e.target.value)}
+                        placeholder={`Best gaming monitors in ${new Date().getFullYear()}: the pixel-perfect panels I'd buy myself`}
+                      />
+                      <p className="text-[11px] text-muted-foreground">
+                        Shown as the main H1 headline on this subcategory&apos;s page. Any <code className="bg-muted px-1 rounded">in 2026</code> or <code className="bg-muted px-1 rounded">{'{year}'}</code> updates automatically each year.
+                      </p>
+                    </div>
                   </div>
                 </div>
 
@@ -2542,8 +2563,8 @@ export default function DashboardPage() {
                   <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Amazon Details</h3>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium">Affiliate URL</label>
-                      <Input value={form.affiliateUrl} onChange={e => update('affiliateUrl', e.target.value)} placeholder="https://www.amazon.com/dp/B00XXXXXX" />
+                      <label className="text-xs font-medium">Affiliate URL / ASIN</label>
+                      <Input value={form.affiliateUrl} onChange={e => update('affiliateUrl', e.target.value)} placeholder="ASIN (e.g. B08N5WRWNW) or full Amazon URL" />
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <label className="text-xs font-medium">Views Count</label>

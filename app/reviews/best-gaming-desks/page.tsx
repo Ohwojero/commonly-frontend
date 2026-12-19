@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react'
 import { SiteChrome } from '@/components/site-header'
 import { getReviewsByCategory, getPageTitle, type ReviewItem } from '@/lib/reviews-store'
+import { amazonUrl, affiliateLinkProps } from '@/lib/affiliate'
 
 const FALLBACK_DESKS: ReviewItem[] = [
   {
     id: 'desk-1', category: 'desks', rank: 1, badge: 'BEST OVERALL',
     name: 'Secretlab Magnus Pro', highlight: 'Full steel build with magnetic cable management',
     subTitle: 'The best overall gaming desk',
-    amazon: 'https://www.amazon.com/s?k=Secretlab+Magnus+Pro',
+    asin: 'B09BFXD9D1',
     secretlab: 'https://secretlab.co/collections/magnus-pro', andaseat: 'https://www.andaseat.com',
     surface: '160 x 60 cm', material: 'Cold-rolled steel', weightCapacity: '80 kg (176 lbs)', warranty: '3 years',
     pros: ['Magnetic cable management system', 'Extremely sturdy steel construction', 'Sleek minimalist design', 'Compatible with Secretlab accessories'],
@@ -19,7 +20,7 @@ const FALLBACK_DESKS: ReviewItem[] = [
     id: 'desk-2', category: 'desks', rank: 2, badge: 'BEST BUDGET',
     name: 'AndaSeat Mask 2 Desk', highlight: 'Solid surface, easy assembly, great value',
     subTitle: 'The best budget gaming desk',
-    amazon: 'https://www.amazon.com/s?k=AndaSeat+gaming+desk',
+    asin: 'B09BFXD9D2',
     secretlab: 'https://secretlab.co', andaseat: 'https://www.andaseat.com/collections/gaming-desks',
     surface: '140 x 60 cm', material: 'MDF + steel frame', weightCapacity: '60 kg (132 lbs)', warranty: '1 year',
     pros: ['Affordable price', 'Easy to assemble', 'Large surface area', 'Sturdy for the price'],
@@ -29,7 +30,7 @@ const FALLBACK_DESKS: ReviewItem[] = [
     id: 'desk-3', category: 'desks', rank: 3, badge: 'BEST HIGH-END',
     name: 'Secretlab Magnus Pro XL', highlight: 'Extra wide surface with monitor arm mount',
     subTitle: 'The best high-end gaming desk',
-    amazon: 'https://www.amazon.com/s?k=Secretlab+Magnus+Pro+XL',
+    asin: 'B09BFXD9D3',
     secretlab: 'https://secretlab.co/collections/magnus-pro', andaseat: 'https://www.andaseat.com',
     surface: '177 x 72 cm', material: 'Cold-rolled steel', weightCapacity: '100 kg (220 lbs)', warranty: '5 years',
     pros: ['Massive work surface', 'Built-in monitor arm mount', 'Premium magnetic accessories', 'Exceptional build quality'],
@@ -39,7 +40,7 @@ const FALLBACK_DESKS: ReviewItem[] = [
     id: 'desk-4', category: 'desks', rank: 4, badge: 'BEST STANDING DESK',
     name: 'FlexiSpot E7 Pro', highlight: 'Dual motor, 355 lb capacity, anti-collision',
     subTitle: 'The best standing gaming desk',
-    amazon: 'https://www.amazon.com/s?k=FlexiSpot+E7+Pro',
+    asin: 'B09BFXD9D4',
     secretlab: 'https://secretlab.co', andaseat: 'https://www.andaseat.com',
     surface: '140–180 cm (customizable)', material: 'Steel frame + bamboo/MDF top', weightCapacity: '160 kg (355 lbs)', warranty: '15 years on frame',
     pros: ['Dual motor for smooth height adjustment', 'Anti-collision technology', 'Massive weight capacity', 'Long warranty'],
@@ -49,7 +50,7 @@ const FALLBACK_DESKS: ReviewItem[] = [
     id: 'desk-5', category: 'desks', rank: 5, badge: 'BEST COMPACT',
     name: 'AndaSeat Compact Gaming Desk', highlight: 'Perfect for small rooms and apartments',
     subTitle: 'The best compact gaming desk',
-    amazon: 'https://www.amazon.com/s?k=AndaSeat+compact+desk',
+    asin: 'B09BFXD9D5',
     secretlab: 'https://secretlab.co', andaseat: 'https://www.andaseat.com/collections/gaming-desks',
     surface: '100 x 60 cm', material: 'MDF + steel frame', weightCapacity: '50 kg (110 lbs)', warranty: '1 year',
     pros: ['Small footprint fits any room', 'Affordable', 'Quick assembly', 'Decent build quality'],
@@ -80,8 +81,8 @@ function ReviewCard({ item, id }: { item: ReviewItem; id: string }) {
           </button>
         </div>
         <div className="flex flex-col gap-2 w-full md:w-52 shrink-0">
-          {item.amazon && (
-            <a href={item.amazon} target="_blank" rel="noopener noreferrer"
+          {item.asin && (
+            <a href={amazonUrl(item.asin)} {...affiliateLinkProps}
               className="block w-full text-center bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold uppercase tracking-widest py-3 px-4 transition-colors">
               View at Amazon
             </a>
@@ -117,7 +118,7 @@ function ReviewCard({ item, id }: { item: ReviewItem; id: string }) {
             <div className="flex flex-col md:flex-row gap-4 py-5">
               <p className="text-xs font-black uppercase tracking-widest text-gray-900 w-40 shrink-0">Today&apos;s Best Deals</p>
               <div className="flex flex-col gap-1">
-                {item.amazon && <a href={item.amazon} target="_blank" rel="noopener noreferrer" className="text-sm text-accent underline hover:opacity-80">Check Amazon</a>}
+                {item.asin && <a href={amazonUrl(item.asin)} {...affiliateLinkProps} className="text-sm text-accent underline hover:opacity-80">Check Amazon</a>}
                 {item.secretlab && <a href={item.secretlab} target="_blank" rel="noopener noreferrer" className="text-sm text-accent underline hover:opacity-80">View at Secretlab</a>}
                 {item.andaseat && <a href={item.andaseat} target="_blank" rel="noopener noreferrer" className="text-sm text-accent underline hover:opacity-80">View at Andaseat</a>}
               </div>

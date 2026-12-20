@@ -23,6 +23,7 @@ import { RegisterGate } from '@/components/register-gate'
 import type { Product } from '@/lib/products'
 import { reconstructItems, parseBullet, parseItemDetails, parseDescription, parseListInput } from '@/lib/bullet-helpers'
 import { resolveAffiliateUrl } from '@/lib/affiliate'
+import { formatGuideHeadline } from '@/lib/categories'
 
 const FALLBACK_IMG = '/luxury-placeholder.svg'
 
@@ -219,6 +220,18 @@ export function ProductGallery({
             {product.brand}
           </span>
         </nav>
+
+        {/* Editorial Buying Guide Headline (when set on the product) */}
+        {product.guideHeadline?.trim() && (
+          <div className="mb-8 max-w-4xl border-b border-border/70 pb-5">
+            <span className="inline-block bg-accent px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-accent-foreground">
+              Buying Guides
+            </span>
+            <h1 className="mt-3 font-sans text-2xl font-extrabold leading-[1.15] tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+              {formatGuideHeadline(product.guideHeadline)}
+            </h1>
+          </div>
+        )}
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(380px,.85fr)] lg:gap-12">
           {/* Left Column: Product Gallery & Desktop-Only Curated Products Carousel */}
@@ -419,9 +432,15 @@ export function ProductGallery({
 
             {/* Product Title & Share */}
             <div className="mt-2.5 flex items-start justify-between gap-4">
-              <h1 className="font-sans text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight tracking-tight text-foreground">
-                {product.name}
-              </h1>
+              {product.guideHeadline?.trim() ? (
+                <h2 className="font-sans text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight tracking-tight text-foreground">
+                  {product.name}
+                </h2>
+              ) : (
+                <h1 className="font-sans text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight tracking-tight text-foreground">
+                  {product.name}
+                </h1>
+              )}
               <Button
                 variant="outline"
                 size="icon"

@@ -118,6 +118,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         tags: raw.tags,
         pros: raw.pros,
         cons: raw.cons,
+        guideHeadline: raw.guideHeadline,
       }
     }
   } catch {
